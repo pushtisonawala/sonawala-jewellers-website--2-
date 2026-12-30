@@ -270,7 +270,8 @@ test("on a phone nothing overflows, and the menu, filters and buy bar work", asy
   await pin.getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("button", { name: "Deliver to 221001" })).toBeVisible();
   await page.getByRole("button", { name: "Slide 2" }).click();
-  await page.getByRole("link", { name: "Shop bangles" }).click();
-  await page.waitForURL(/category=bangles/);
+  await expect(page.getByRole("button", { name: "Slide 2" })).toHaveAttribute("aria-current", "true");
+  await expect(page.getByRole("img", { name: "Carved gold bangles" })).toBeInViewport();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await context.close();
 });

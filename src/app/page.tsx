@@ -12,26 +12,10 @@ import { listProducts } from "@/server/services/catalogue";
 import { getContent } from "@/server/services/content";
 import { BRAND, PRICE_BANDS } from "@/lib/brand";
 import { HOME_TILES, METAL_TILES, tileHref } from "@/lib/home";
-import { inr } from "@/lib/format";
 
 const PROMISE_ICONS = ["verified_user", "autorenew", "card_giftcard", "storefront"] as const;
 const wrap = "mx-auto w-full max-w-7xl px-4 lg:px-6";
 const heading = "text-center font-display text-headline-md lg:text-headline-lg";
-
-/** One banner. `cut` images are cut out and sit on the banner's colour; photos fill their half. */
-function Banner({ tone, title, text, cta, href, image, alt, cut, first }: { tone: string; title: string; text: string; cta: string; href: string; image: string; alt: string; cut?: boolean; first?: boolean }) {
-  const H = first ? "h1" : "h2";
-  return (
-    <div className={cx("flex h-[min(152vw,600px)] flex-col lg:grid lg:h-[540px] lg:grid-cols-2", tone)}>
-      <div className="flex flex-col items-center justify-center gap-3 px-6 pb-6 pt-8 text-center lg:items-start lg:gap-5 lg:py-0 lg:pl-[max(88px,calc((100vw-1280px)/2+24px))] lg:pr-10 lg:text-left">
-        <H className="max-w-[12em] text-balance font-display text-display-sm lg:text-display-lg">{title}</H>
-        <p className="max-w-[26em] text-pretty text-body-md opacity-90 lg:text-body-lg">{text}</p>
-        <Link href={href} className="mt-1 rounded-md bg-white px-7 py-3 text-label-lg text-primary hover:bg-mist">{cta}</Link>
-      </div>
-      <div className="relative min-h-0 flex-1">{cut ? <Image src={image} alt={alt} fill sizes="(min-width:1024px) 50vw, 100vw" className="object-contain p-6 pt-0 [filter:drop-shadow(0_18px_18px_rgb(0_0_0/.35))] lg:p-14" /> : <Image src={image} alt={alt} fill priority={first} sizes="(min-width:1024px) 50vw, 100vw" className="object-cover object-[62%_40%]" />}</div>
-    </div>
-  );
-}
 
 export default async function Home() {
   const [hero, promises, products, newest, heritage, delivery, exchange, care] = await Promise.all([getContent("home.hero"), getContent("home.promises"), listProducts(), listProducts({ sort: "new" }), getContent("page.heritage"), getContent("page.delivery"), getContent("page.exchange"), getContent("page.care")]);
@@ -40,7 +24,12 @@ export default async function Home() {
     { label: "Bestsellers", href: "/collections", products }, { label: "New arrivals", href: "/collections?sort=new", products: newest },
     { label: "Daily wear", href: "/collections?occasion=daily", products: forDay("daily") }, { label: "Gifting", href: "/collections?occasion=gifting", products: forDay("gifting") },
   ].filter((t) => t.products.length).map((t) => ({ ...t, products: t.products.slice(0, 8) }));
-  const silver = products.filter((p) => p.metal === "SILVER_925").map((p) => p.price);
+  const pictures = [
+    { src: hero.image, alt: hero.imageAlt, at: "object-[62%_40%]" },
+    { src: "/images/studio_bangles.webp", alt: "Carved gold bangles" },
+    { src: "/images/tryon_model.webp", alt: "A woman in a silk saree wearing gold jhumkas", at: "object-[50%_18%]" },
+    { src: "/images/studio_jhumka.webp", alt: "Kundan jhumkas with pearl drops" },
+  ];
   const wedding = forDay("wedding").reverse().slice(0, 8);
   const under = products.some((p) => p.price <= PRICE_BANDS[1].max!);
   const offers = [
@@ -52,12 +41,17 @@ export default async function Home() {
       <OfferBar />
       <SiteHeader home />
       <main id="main">
-        <Slides label="Featured">
-          <Banner first tone="bg-primary text-white" title={hero.heading} text={hero.bodyMobile} cta="Shop jewellery" href="/collections" image={hero.image} alt={hero.imageAlt} />
-          <Banner cut tone="bg-gulabi text-white" title="Gold bangles, stacked your way." text="Hallmarked 22K gold in Banarasi patterns." cta="Shop bangles" href="/collections?category=bangles" image="/images/cut_bangles.webp" alt="A stack of carved gold bangles" />
-          <Banner tone="bg-[#EFE4D6] text-ink" title="Try it on from home." text="See earrings, necklaces and bangles on your own photo." cta="Try it on" href="/try-on" image="/images/tryon_model.webp" alt="A woman in a silk saree wearing gold jhumkas" />
-          {silver.length > 0 && <Banner cut tone="bg-[#24505A] text-white" title={`Silver from ${inr(Math.min(...silver))}.`} text="925 sterling silver for every day, and for gifts." cta="Shop silver" href="/collections?craft=925-silver" image="/images/cut_payal.webp" alt="Two silver anklets" />}
-        </Slides>
+        {/* The words stay still; only the pictures change. */}
+        <section className="grid bg-primary text-white lg:h-[540px] lg:grid-cols-2">
+          <div className="flex flex-col items-center justify-center gap-3 px-6 pb-8 pt-8 text-center lg:items-start lg:gap-5 lg:py-0 lg:pl-[max(24px,calc((100vw-1280px)/2+24px))] lg:pr-10 lg:text-left">
+            <h1 className="max-w-[12em] text-balance font-display text-display-sm lg:text-display-lg">{hero.heading}</h1>
+            <p className="max-w-[26em] text-pretty text-body-md opacity-90 lg:text-body-lg">{hero.bodyMobile}</p>
+            <Link href="/collections" className="mt-1 rounded-md bg-white px-7 py-3 text-label-lg text-primary hover:bg-mist">Shop jewellery</Link>
+          </div>
+          <Slides label="Our jewellery">
+            {pictures.map((x, i) => <Image key={x.src} src={x.src} alt={x.alt} fill priority={i === 0} sizes="(min-width:1024px) 50vw, 100vw" className={cx("object-cover", x.at)} />)}
+          </Slides>
+        </section>
 
         <section className={cx(wrap, "pt-6 lg:pt-12")}>
           <h2 className={cx(heading, "mb-5 lg:mb-8")}>Shop by category</h2>
