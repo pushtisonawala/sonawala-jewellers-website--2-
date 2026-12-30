@@ -696,6 +696,13 @@ model AuditLog {
   @@index([entity, entityId])
 }
 
+// Uploaded photos, for hosts without a permanent disk (IMAGE_STORE=database).
+model StoredImage {
+  name      String   @id
+  data      Bytes
+  createdAt DateTime @default(now())
+}
+
 model RateLimit {
   key         String   @id
   count       Int

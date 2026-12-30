@@ -6,6 +6,8 @@ COPY prisma ./prisma
 COPY scripts ./scripts
 RUN npm ci
 COPY . .
+ARG IMAGES_UNOPTIMIZED=""
+ENV IMAGES_UNOPTIMIZED=$IMAGES_UNOPTIMIZED
 RUN DATABASE_URL="postgresql://build:build@localhost/build" npm run build
 RUN mkdir -p storage && chown -R node:node storage .next
 ENV NODE_ENV=production PORT=3000 HOME=/home/node

@@ -49,7 +49,9 @@ Every setting is explained in `.env.example`.
 
 ### Render
 
-`render.yaml` describes the site, a Postgres database and photo storage.
+`render.yaml` sets up the site and a Postgres database on Render's free plans.
+
+Free limits: the site sleeps after 15 quiet minutes, so the next visit is slow. Render deletes a free database 30 days after it is created, plus a short grace period, unless you upgrade it. To avoid that without paying, create a free Postgres elsewhere (Neon, for example) and set `DATABASE_URL` to it. Free services also block the usual email ports, so use an SMTP provider that offers port 2525 or 2587. Uploaded photos are kept in the database.
 
 1. Put this folder in a private GitHub repository. `.env` and the Stitch folder are left out by `.gitignore`.
 2. In Render: New → Blueprint, choose the repository, and enter `ADMIN_EMAIL` and an `ADMIN_PASSWORD` of 12 characters or more.

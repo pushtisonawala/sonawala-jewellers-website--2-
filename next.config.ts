@@ -6,6 +6,8 @@ const config: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["sharp", "nodemailer"],
   images: {
+    // Resizing is too slow on a very small server; the stored photos are already compressed WebP.
+    unoptimized: process.env.IMAGES_UNOPTIMIZED === "true",
     localPatterns: [{ pathname: "/images/**" }, { pathname: "/uploads/**" }],
     remotePatterns: s3Host ? [{ protocol: "https", hostname: s3Host.hostname }] : [],
   },

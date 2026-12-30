@@ -1,5 +1,5 @@
 import sharp from "sharp";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { hashPassword, verifyPassword } from "@/server/crypto";
 import { rateLimit } from "@/server/rate-limit";
 import { requestAppointment, setAppointmentStatus } from "@/server/services/appointments";
@@ -99,5 +99,10 @@ describe("security helpers", () => {
     expect((await readLocalImage(url.split("/")[2]))!.subarray(8, 12).toString()).toBe("WEBP");
     await expect(saveImage(new File(["<svg onload=alert(1)>"], "x.png"))).rejects.toMatchObject({ code: "NOT_AN_IMAGE" });
     expect(await readLocalImage("../../.env")).toBeNull();
+    vi.stubEnv("IMAGE_STORE", "database");
+    const kept = (await saveImage(new File([new Uint8Array(png)], "a.png"))).split("/")[2];
+    expect(Buffer.from((await readLocalImage(kept))!).subarray(8, 12).toString()).toBe("WEBP");
+    vi.unstubAllEnvs();
+    expect(await readLocalImage(kept)).toBeNull();
   });
 });

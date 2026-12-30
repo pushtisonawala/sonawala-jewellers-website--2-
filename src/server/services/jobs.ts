@@ -24,10 +24,13 @@ export const JOBS: Record<string, () => Promise<unknown>> = {
 
 /** Runs the jobs inside the web server, for a host with one always-on instance. Each job is safe to run twice. */
 export function startInProcessJobs() {
+  const run = (name: string) => JOBS[name]().catch((error) => log.error("job.failed", { job: name, error }));
   const every = (name: string, minutes: number) =>
-    setInterval(() => JOBS[name]().catch((error) => log.error("job.failed", { job: name, error })), minutes * 60_000).unref();
+    setInterval(() => run(name), minutes * 60_000).unref();
   every("frequent", 5);
   every("hourly", 60);
   every("daily", 1440);
+  // A host that sleeps between visits may never reach the longer intervals, so clean up on waking too.
+  setTimeout(() => void run("frequent").then(() => run("daily")), 20_000).unref();
   log.info("jobs.started");
 }

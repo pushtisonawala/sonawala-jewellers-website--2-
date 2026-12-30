@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import sharp from "sharp";
+import { db } from "../db";
 import { env, has } from "../env";
 import { AppError } from "../errors";
 
@@ -28,11 +29,16 @@ export async function saveImage(file: File) {
     await s3.send(new PutObjectCommand({ Bucket: e.S3_BUCKET, Key: `products/${name}`, Body: data, ContentType: "image/webp", CacheControl: "public, max-age=31536000, immutable" }));
     return `${e.S3_PUBLIC_URL.replace(/\/$/, "")}/products/${name}`;
   }
+  if (env().IMAGE_STORE === "database") {
+    await db.storedImage.create({ data: { name, data: new Uint8Array(data) } });
+    return `/uploads/${name}`;
+  }
   await mkdir(DIR, { recursive: true });
   await writeFile(path.join(DIR, name), data);
   return `/uploads/${name}`;
 }
 export async function readLocalImage(name: string) {
   if (!/^[0-9a-f-]{36}\.webp$/.test(name)) return null;
+  if (env().IMAGE_STORE === "database") return (await db.storedImage.findUnique({ where: { name } }))?.data ?? null;
   return readFile(path.join(DIR, name)).catch(() => null);
 }

@@ -27,6 +27,7 @@ const schema = z.object({
   SHIPROCKET_EMAIL: text,
   SHIPROCKET_PASSWORD: text,
   SHIPROCKET_PICKUP_LOCATION: z.string().default("Primary"),
+  IMAGE_STORE: z.enum(["disk", "database"]).default("disk"),
   S3_BUCKET: text,
   S3_REGION: z.string().default("ap-south-1"),
   S3_ENDPOINT: text,

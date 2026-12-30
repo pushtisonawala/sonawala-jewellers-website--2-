@@ -1,7 +1,9 @@
-# Render Blueprint: the site, its database and photo storage, in the region nearest India.
+# Render Blueprint on free plans, in the region nearest India.
+# Free limits: the site sleeps after 15 quiet minutes, and Render deletes a free database after 30 days
+# unless it is upgraded. To go paid, change the plans to 0.1c-256mb (database) and 0.5c-512mb (site).
 databases:
   - name: sonawala-db
-    plan: 0.1c-256mb
+    plan: free
     region: singapore
     postgresMajorVersion: "17"
     databaseName: sonawala
@@ -11,18 +13,16 @@ services:
   - type: web
     name: sonawala-jewellers
     runtime: docker
-    plan: 0.5c-512mb
+    plan: free
     region: singapore
     healthCheckPath: /api/health
-    disk:
-      name: photos
-      mountPath: /app/storage
-      sizeGB: 1
     envVars:
       - key: DATABASE_URL
         fromDatabase: { name: sonawala-db, property: connectionString }
       - { key: APP_ENV, value: production }
       - { key: CLIENT_IP_HEADER, value: cf-connecting-ip }
+      - { key: IMAGE_STORE, value: database } # free services have no permanent disk
+      - { key: IMAGES_UNOPTIMIZED, value: "true" } # the free processor is too slow to resize photos
       - { key: IN_PROCESS_JOBS, value: "true" }
       - { key: CRON_SECRET, generateValue: true }
       # Render asks for these two when you create the Blueprint.
