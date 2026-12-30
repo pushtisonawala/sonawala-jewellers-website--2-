@@ -60,8 +60,8 @@ export function ProductForm({ product: p, categories, collections, rates }: { pr
       <div className="grid gap-3 md:grid-cols-2">
         <Field label="Name" error={err("name")}><input required className={field} {...on("name")} /></Field>
         <Field label="Short name (cards on phones)" error={err("shortName")}><input required className={field} {...on("shortName")} /></Field>
-        <Field label="SKU" error={err("sku")}><input required className={cx(field, "font-mono")} {...on("sku")} /></Field>
-        <Field label="Web address" hint="Leave blank to build it from the name." error={err("slug")}><input className={cx(field, "font-mono")} placeholder={slugify(f.name)} {...on("slug")} /></Field>
+        <Field label="SKU" error={err("sku")}><input required className={cx(field, "")} {...on("sku")} /></Field>
+        <Field label="Web address" hint="Leave blank to build it from the name." error={err("slug")}><input className={cx(field, "")} placeholder={slugify(f.name)} {...on("slug")} /></Field>
         <Field label="Description" className="md:col-span-2" error={err("description")}><textarea required rows={3} className={area} {...on("description")} /></Field>
         <Field label="Category" error={err("categoryId")}><select required className={field} {...on("categoryId")}><option value="">Choose…</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
         <Field label="Metal"><select className={field} value={f.metal} onChange={(e) => setF({ ...f, metal: e.target.value as Metal, purityLabel: PURITY[e.target.value as Metal], badge: PURITY[e.target.value as Metal].replace("Sterling ", "") })}>{Object.entries(METAL_NAME).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
@@ -75,8 +75,8 @@ export function ProductForm({ product: p, categories, collections, rates }: { pr
         <h3 className="text-title-md">Price (GST included)</h3>
         <div className="grid gap-3 md:grid-cols-4">
           <Field label="Pricing"><select className={sub} {...on("pricingMode")}><option value="LIVE_RATE">Follows live rate</option><option value="FIXED">Fixed price</option></select></Field>
-          {f.pricingMode === "LIVE_RATE" ? <><Field label="Making and stones (₹)" error={err("makingCharge")}><input required inputMode="decimal" className={cx(sub, "font-mono")} {...on("makingCharge")} /></Field><Field label="Label for that charge"><input required className={sub} {...on("makingLabel")} /></Field></> : <Field label="Fixed price (₹)" error={err("fixedPrice")}><input required inputMode="decimal" className={cx(sub, "font-mono")} {...on("fixedPrice")} /></Field>}
-          <Field label="Earlier price (₹)" hint="Optional. Use only a price it really sold at."><input inputMode="decimal" className={cx(sub, "font-mono")} {...on("compareAt")} /></Field>
+          {f.pricingMode === "LIVE_RATE" ? <><Field label="Making and stones (₹)" error={err("makingCharge")}><input required inputMode="decimal" className={cx(sub, "")} {...on("makingCharge")} /></Field><Field label="Label for that charge"><input required className={sub} {...on("makingLabel")} /></Field></> : <Field label="Fixed price (₹)" error={err("fixedPrice")}><input required inputMode="decimal" className={cx(sub, "")} {...on("fixedPrice")} /></Field>}
+          <Field label="Earlier price (₹)" hint="Optional. Use only a price it really sold at."><input inputMode="decimal" className={cx(sub, "")} {...on("compareAt")} /></Field>
         </div>
         <p className="text-body-md text-primary">Sells today for <strong>{inr(preview.price)}</strong>{preview.live && ` (metal ${inr(preview.metalValue)} + ${inr(preview.making)})`}</p>
       </div>
@@ -86,10 +86,10 @@ export function ProductForm({ product: p, categories, collections, rates }: { pr
         {sizes.map((v, i) => (
           <div key={v.id ?? i} className="grid grid-cols-2 items-end gap-2 rounded-md border border-line p-2 md:grid-cols-[1fr_1.4fr_1fr_1fr_1fr_auto]">
             <Field label="Size"><input required className={field} value={v.label} onChange={(e) => size(i, "label", e.target.value)} /></Field>
-            <Field label="SKU"><input className={cx(field, "font-mono")} placeholder={f.sku} value={v.sku} onChange={(e) => size(i, "sku", e.target.value)} /></Field>
-            <Field label="Weight (g)" error={err(`variants.${i}.weightMg`)}><input required inputMode="decimal" className={cx(field, "font-mono")} value={v.grams} onChange={(e) => size(i, "grams", e.target.value)} /></Field>
-            <Field label="Stock"><input required type="number" min={0} className={cx(field, "font-mono")} value={v.stock} onChange={(e) => size(i, "stock", e.target.value)} /></Field>
-            <Field label="Low at"><input required type="number" min={0} className={cx(field, "font-mono")} value={v.lowStock} onChange={(e) => size(i, "lowStock", e.target.value)} /></Field>
+            <Field label="SKU"><input className={cx(field, "")} placeholder={f.sku} value={v.sku} onChange={(e) => size(i, "sku", e.target.value)} /></Field>
+            <Field label="Weight (g)" error={err(`variants.${i}.weightMg`)}><input required inputMode="decimal" className={cx(field, "")} value={v.grams} onChange={(e) => size(i, "grams", e.target.value)} /></Field>
+            <Field label="Stock"><input required type="number" min={0} className={cx(field, "")} value={v.stock} onChange={(e) => size(i, "stock", e.target.value)} /></Field>
+            <Field label="Low at"><input required type="number" min={0} className={cx(field, "")} value={v.lowStock} onChange={(e) => size(i, "lowStock", e.target.value)} /></Field>
             <button type="button" disabled={sizes.length === 1} aria-label={`Remove size ${v.label}`} onClick={() => setSizes(sizes.filter((_, n) => n !== i))} className={cx(btn.quiet, "h-9 w-9")}><Icon name="delete" /></button>
           </div>
         ))}
@@ -99,7 +99,7 @@ export function ProductForm({ product: p, categories, collections, rates }: { pr
         <Field label="Stones, one per line" hint="Example: Pearl: Natural freshwater drops"><textarea rows={3} className={area} {...on("gems")} /></Field>
         <Field label="Other details, one per line" hint="Example: Craft: Meenakari"><textarea rows={3} className={area} {...on("attrs")} /></Field>
         <Field label="Certification"><input className={field} {...on("certification")} /></Field>
-        <Field label="Position in bestsellers" hint="Lower numbers come first."><input type="number" min={0} required className={cx(field, "font-mono")} {...on("featuredRank")} /></Field>
+        <Field label="Position in bestsellers" hint="Lower numbers come first."><input type="number" min={0} required className={cx(field, "")} {...on("featuredRank")} /></Field>
         <Field label="Care notes" className="md:col-span-2"><textarea rows={2} className={area} {...on("careNotes")} /></Field>
       </div>
       {s.error && <Notice tone="error">{s.error}</Notice>}

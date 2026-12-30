@@ -10,7 +10,7 @@ export default async function Activity() {
   const says = { QUEUED: "Waiting", SENT: "Sent", LOGGED: "Recorded, not sent", FAILED: "Failed" };
   return (
     <AdminPage title="Activity Log" text="Staff changes and customer emails">
-      <Panel title="Staff Changes"><Table head={["When", "Who", "Action", "Details"]} empty="No changes yet.">{logs.map((l) => <tr key={l.id}><td className={mono}>{fmtDateTime(l.createdAt)}</td><td>{l.user?.name ?? "Removed user"}</td><td className={mono}>{l.action}</td><td className="max-w-md truncate font-mono text-mono-sm text-muted">{l.details ? JSON.stringify(l.details) : ""}</td></tr>)}</Table></Panel>
+      <Panel title="Staff Changes"><Table head={["When", "Who", "Action", "Details"]} empty="No changes yet.">{logs.map((l) => <tr key={l.id}><td className={mono}>{fmtDateTime(l.createdAt)}</td><td>{l.user?.name ?? "Removed user"}</td><td className={mono}>{l.action}</td><td className="max-w-md truncate text-num-sm text-muted">{l.details ? JSON.stringify(l.details) : ""}</td></tr>)}</Table></Panel>
       <Panel title="Emails"><Table head={["When", "To", "Subject", "Status"]} empty="No emails yet.">{mail.map((m) => <tr key={m.id}><td className={mono}>{fmtDateTime(m.createdAt)}</td><td>{m.recipient}</td><td>{m.subject}</td><td><Pill tone={m.status === "SENT" ? "green" : statusTone(m.status)}>{says[m.status]}</Pill></td></tr>)}</Table></Panel>
     </AdminPage>
   );

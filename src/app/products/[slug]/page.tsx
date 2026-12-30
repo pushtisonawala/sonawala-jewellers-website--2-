@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Footer } from "@/components/footer";
-import { ContextHeader, HomeLink } from "@/components/header";
+import { SiteHeader } from "@/components/header";
 import { Icon } from "@/components/icon";
 import { ProductCard } from "@/components/product-card";
 import { Buy, Gallery } from "@/components/product-detail";
 import { RateBar } from "@/components/rate-bar";
 import { ReviewForm } from "@/components/review-form";
-import { BagButton } from "@/components/shop-buttons";
+import { Fold } from "@/components/ui";
 import { getUser } from "@/server/auth";
 import { db } from "@/server/db";
 import { env } from "@/server/env";
@@ -50,41 +51,35 @@ export default async function ProductPage({ params }: { params: Params }) {
     <>
       <script type="application/ld+json" nonce={(await headers()).get("x-nonce") ?? undefined} dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <RateBar />
-      <ContextHeader back="Back to Collection" backShort="Collection" href="/collections" title={<HomeLink>{BRAND.name}</HomeLink>} titleShort={<HomeLink>{BRAND.short}</HomeLink>} right={<BagButton />} rightShort={<BagButton compact />} />
-      <main id="main" className="mx-auto w-full max-w-7xl px-4 py-4 lg:px-6 lg:py-8">
-        <div className="grid items-start gap-4 lg:grid-cols-2 lg:gap-6">
+      <SiteHeader tabs={false} />
+      <main id="main" className="mx-auto w-full max-w-7xl px-4 pb-14 lg:px-6 lg:pb-24 lg:pt-8">
+        <nav aria-label="Breadcrumb" className="mb-6 hidden text-label-sm font-normal text-muted lg:block"><Link href="/collections" className="hover:underline">All jewellery</Link> / <Link href={`/collections?category=${product.category.slug}`} className="hover:underline">{product.category.name}</Link></nav>
+        <div className="grid items-start gap-6 lg:grid-cols-[7fr_5fr] lg:gap-14">
           <Gallery images={row.images.map(({ url, alt }) => ({ url, alt }))} product={product} />
-          <Buy product={product} description={row.description} makingLabel={row.makingLabel} perGram={perGram} pair={pair} />
-        </div>
-
-        <div className="mt-8 grid items-start gap-6 lg:grid-cols-2">
-          <section className="rounded-lg border border-line bg-bright p-4">
-            <h2 className="mb-2 text-title-lg">Details</h2>
-            <dl className="divide-y divide-line text-body-md">{facts.map(([k, v]) => <div key={k} className="flex justify-between gap-4 py-2"><dt className="text-muted">{k}</dt><dd className="text-right">{v}</dd></div>)}</dl>
-          </section>
-          <section className="flex flex-col gap-4 rounded-lg border border-line bg-bright p-4">
-            {row.careNotes && <div><h2 className="mb-1 text-title-lg">Care</h2><p className="text-body-md text-muted">{row.careNotes}</p></div>}
-            <div><h2 className="mb-1 text-title-lg">Authenticity</h2><p className="text-body-md text-muted">{row.certification ? `${row.certification}. ` : ""}The hallmark certificate travels with the piece in its velvet box. You can also have it checked in front of you at our Bhaironath showroom.</p></div>
-          </section>
+          <Buy product={product} description={row.description} makingLabel={row.makingLabel} perGram={perGram} pair={pair}>
+            <Fold title="Details"><dl className="flex flex-col gap-2">{facts.map(([k, v]) => <div key={k} className="flex justify-between gap-4"><dt>{k}</dt><dd className="text-right text-ink">{v}</dd></div>)}</dl></Fold>
+            {row.careNotes && <Fold title="Care"><p>{row.careNotes}</p></Fold>}
+            <Fold title="Authenticity"><p>{row.certification ? `${row.certification}. ` : ""}The hallmark certificate travels with the piece in its velvet box. You can also have it checked in front of you at our Bhaironath showroom.</p></Fold>
+          </Buy>
         </div>
 
         {related.length > 0 && (
-          <section className="mt-8">
-            <h2 className="mb-4 font-serif text-headline-md lg:text-headline-lg">Recommended for You</h2>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:gap-4">{related.map((x) => <ProductCard key={x.id} product={x} showWeight />)}</div>
+          <section className="mt-14 lg:mt-24">
+            <h2 className="mb-5 font-display text-headline-md lg:mb-8 lg:text-headline-lg">You may also like</h2>
+            <div className="grid grid-cols-2 gap-x-3 gap-y-8 lg:grid-cols-4 lg:gap-6">{related.map((x) => <ProductCard key={x.id} product={x} />)}</div>
           </section>
         )}
 
         {(row.reviews.length > 0 || bought) && (
-          <section className="mt-8">
-            <h2 className="mb-4 font-serif text-headline-md lg:text-headline-lg">Customer Reviews</h2>
+          <section className="mt-14 lg:mt-24">
+            <h2 className="mb-5 font-display text-headline-md lg:text-headline-lg">Customer reviews</h2>
             <div className="grid gap-3 lg:grid-cols-2">
               {row.reviews.map((r) => (
                 <article key={r.id} className="rounded-lg border border-line bg-bright p-4">
                   <div className="flex items-center gap-1 text-gold" aria-label={`${r.rating} out of 5`}>{Array.from({ length: r.rating }, (_, i) => <Icon key={i} name="star-fill" size={14} />)}</div>
                   {r.title && <h3 className="mt-1 text-title-md">{r.title}</h3>}
                   <p className="mt-1 text-body-md text-muted">{r.body}</p>
-                  <p className="mt-2 text-label-sm text-muted">{r.user.name.split(" ")[0]} • {fmtDate(r.createdAt)}{r.isVerified && " • Verified purchase"}</p>
+                  <p className="mt-2 text-label-sm text-muted">{r.user.name.split(" ")[0]}, {fmtDate(r.createdAt)}{r.isVerified && ". Verified purchase"}</p>
                 </article>
               ))}
               {bought && <ReviewForm slug={p.slug} />}

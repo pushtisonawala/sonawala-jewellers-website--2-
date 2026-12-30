@@ -2,17 +2,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "./icon";
-import { btn, cx } from "./ui";
+import { cx } from "./ui";
 import type { StylistAnswer } from "@/server/services/ai";
 import { api, ApiError } from "@/lib/api";
 
-const PROMPTS = [
-  { ask: "Bridal Kundan under ₹1.5L", short: "Bridal Kundan" },
-  { ask: "925 Silver Gift under ₹3,500", short: "Gift under ₹3,500" },
-  { ask: "Daily 18K Diamond Pendant", short: "Daily 18K" },
-];
+const PROMPTS = ["Bridal Kundan under ₹1.5L", "Silver gift under ₹5,000", "Diamond pendant for daily wear"];
 
-export function StylistCard({ live, opening }: { live: boolean; opening: string }) {
+export function StylistCard() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [answer, setAnswer] = useState<StylistAnswer | null>(null);
@@ -31,32 +27,20 @@ export function StylistCard({ live, opening }: { live: boolean; opening: string 
     }
   }
   return (
-    <section aria-label="AI jewellery stylist" className="flex flex-col gap-2 rounded-lg border border-line bg-bright p-4 lg:gap-3">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-accent text-accent-ink"><Icon name="auto_awesome" size={16} /></span>
-          <div>
-            <h2 className="text-title-md"><span className="lg:hidden">Sonawala AI Stylist</span><span className="hidden lg:inline">Sonawala AI Jewellery Stylist</span></h2>
-            <p className="text-label-md text-muted"><span className="lg:hidden">Tap an occasion for instant matches</span><span className="hidden lg:inline">Instant picks by occasion, metal &amp; budget</span></p>
-          </div>
-        </div>
-        <span className="hidden font-mono text-mono-sm text-primary lg:inline">{live ? "AI Live" : "Catalogue Match"}</span>
-      </div>
-      <div className="flex flex-wrap gap-1 lg:gap-2">
-        {PROMPTS.map((p) => (
-          <button key={p.ask} type="button" disabled={busy} onClick={() => ask(p.ask)} className="rounded-full border border-line bg-low px-3 py-1 text-label-sm hover:border-primary disabled:opacity-60"><span className="lg:hidden">{p.short}</span><span className="hidden lg:inline">{p.ask}</span></button>
-        ))}
-      </div>
-      <form className="hidden items-center gap-2 lg:flex" onSubmit={(e) => { e.preventDefault(); void ask(text); }}>
-        <input value={text} onChange={(e) => setText(e.target.value)} maxLength={600} aria-label="Describe what you are looking for" placeholder="Ask e.g. '22K gold jhumkas for sister wedding'..." className="flex-1 rounded-full border border-line bg-low px-4 py-2 text-body-md placeholder:text-muted focus:border-primary focus:ring-0" />
-        <button type="submit" disabled={busy} className={cx(btn.primary, "px-4 py-2 text-label-md")}>Match</button>
+    <section aria-label="AI jewellery stylist" className="mx-auto flex w-full max-w-2xl flex-col gap-4">
+      <div><h2 className="font-display text-headline-md lg:text-headline-lg">Not sure what to pick?</h2><p className="mt-1 text-body-md text-muted">Tell our AI stylist the occasion and your budget.</p></div>
+      <form className="flex items-center rounded-md border border-ink/25 bg-white pl-4 focus-within:border-primary" onSubmit={(e) => { e.preventDefault(); void ask(text); }}>
+        <input value={text} onChange={(e) => setText(e.target.value)} maxLength={600} aria-label="Describe what you are looking for" placeholder="Jhumkas for my sister's wedding" className="h-14 min-w-0 flex-1 border-0 bg-transparent p-0 text-body-md placeholder:text-muted focus:ring-0" />
+        <button type="submit" disabled={busy} aria-label="Ask the stylist" className="inline-flex h-14 w-14 shrink-0 items-center justify-center text-primary disabled:opacity-50"><Icon name="send" size={22} /></button>
       </form>
-      <div aria-live="polite" className={cx("rounded-md px-3 py-2 text-body-md", error ? "bg-danger-soft text-danger-ink" : "bg-tint text-primary")}>
-        {busy ? "Looking through the catalogue…" : error || (answer ? (
-          <>{answer.mode === "ai" ? "AI Pick: " : "Our match: "}{answer.text}{" "}
-            {answer.products.map((p) => <Link key={p.id} href={`/products/${p.slug}`} className="mr-2 whitespace-nowrap font-bold underline">View {p.shortName}</Link>)}
-            <Link href="/stylist" className="whitespace-nowrap underline">Continue with the stylist</Link></>
-        ) : opening || "Tell us the occasion and your budget.")}
+      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
+        {PROMPTS.map((p) => <button key={p} type="button" disabled={busy} onClick={() => ask(p)} className="shrink-0 rounded-full border border-line px-4 py-2.5 text-label-md hover:border-primary disabled:opacity-60">{p}</button>)}
+      </div>
+      <div aria-live="polite" className={cx("text-body-md", error ? "text-danger" : (busy || answer) && "rounded-md bg-low p-4")}>
+        {busy ? "Looking through the catalogue…" : error || (answer && (
+          <>{answer.text}
+            <span className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-label-md text-primary">{answer.products.map((p) => <Link key={p.id} href={`/products/${p.slug}`} className="underline">{p.shortName}</Link>)}<Link href="/stylist" className="underline">Continue with the stylist</Link></span></>
+        ))}
       </div>
     </section>
   );

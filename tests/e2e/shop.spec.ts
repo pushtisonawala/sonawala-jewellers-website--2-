@@ -16,6 +16,7 @@ test.afterAll(async () => {
   await db.$disconnect();
 });
 
+const buy = (page: Page) => page.getByRole("region", { name: "Buy" });
 const signIn = async (page: Page, who = ADMIN) => {
   await page.goto("/login");
   await page.getByLabel("Email").fill(who.email);
@@ -33,14 +34,14 @@ test("browse, filter, add, apply a coupon, survive a declined payment, pay, then
   const email = `buyer-${randomUUID().slice(0, 8)}@test.local`;
   await page.goto("/");
   await page.getByRole("navigation", { name: "Primary categories" }).getByRole("link", { name: "Kundan & Polki" }).click();
-  await expect(page.getByText("Showing 2 of 7 pieces")).toBeVisible();
-  await page.getByRole("heading", { name: "Kashi Heritage Kundan Jhumka" }).click();
-  await page.getByRole("button", { name: /Add to Bag — ₹/ }).click();
+  await expect(page.getByText("2 pieces", { exact: true })).toBeVisible();
+  await page.getByRole("heading", { name: "Kashi Kundan Jhumka" }).click();
+  await buy(page).getByRole("button", { name: "Add to bag" }).click();
   await expect(page.getByRole("link", { name: "Shopping bag, 1 items" }).first()).toBeVisible();
 
   await page.goto("/collections?q=silver+gift+under+5000");
-  await page.getByRole("button", { name: "Add to Bag" }).click();
-  await expect(page.getByRole("button", { name: "Added to Bag" })).toBeVisible();
+  await page.getByRole("button", { name: "Add to bag" }).click();
+  await expect(page.getByRole("button", { name: "Added to bag" })).toBeVisible();
 
   await page.goto("/bag");
   await page.getByLabel("Promo code").fill("kashi15");
@@ -87,9 +88,9 @@ test("browse, filter, add, apply a coupon, survive a declined payment, pay, then
 test("register with a full bag, save a piece, order for pickup and cancel", async ({ page }) => {
   const email = `new-${randomUUID().slice(0, 8)}@test.local`;
   await page.goto("/products/925-silver-zircon-payal");
-  await page.getByRole("button", { name: /Add to Bag — ₹/ }).click();
+  await buy(page).getByRole("button", { name: "Add to bag" }).click();
   await expect(page.getByRole("link", { name: "Shopping bag, 1 items" }).first()).toBeVisible();
-  await page.getByRole("button", { name: "Save to wishlist" }).click();
+  await page.getByRole("button", { name: "Save to wishlist" }).first().click();
   await page.waitForURL(/login/);
   await page.getByRole("link", { name: "Create an account" }).click();
   await page.getByLabel("Full name").fill("Priya Kapoor");
@@ -97,13 +98,13 @@ test("register with a full bag, save a piece, order for pickup and cancel", asyn
   await page.getByLabel("Password").fill("a-long-password");
   await page.getByRole("button", { name: "Create Account" }).click();
   await page.waitForURL(/products/);
-  await page.getByRole("button", { name: "Save to wishlist" }).click();
+  await page.getByRole("button", { name: "Save to wishlist" }).first().click();
   await expect(page.getByRole("button", { name: "Remove from wishlist" })).toBeVisible();
   await page.goto("/wishlist");
-  await expect(page.getByRole("heading", { name: "925 Silver Zircon Payal" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Silver Zircon Payal" })).toBeVisible();
 
   await page.goto("/bag");
-  await page.getByRole("radio", { name: /Pickup/ }).check();
+  await page.getByRole("radio", { name: /pickup/i }).check();
   await page.getByLabel("Mobile").fill("9876543211");
   await page.getByRole("button", { name: /^Pay ₹/ }).click();
   await page.getByRole("button", { name: "Simulate Successful Payment" }).click();
@@ -144,7 +145,7 @@ test("a rate change reprices the shop, and implausible rates are refused", async
   await page.getByRole("button", { name: "Save Rates" }).click();
   await expect(page.getByText("Saved. Every live-priced piece")).toBeVisible();
   await page.goto("/products/kashi-heritage-kundan-jhumka");
-  await expect(page.getByRole("button", { name: "Add to Bag — ₹43,340" })).toBeVisible();
+  await expect(buy(page).getByText("₹43,340").first()).toBeVisible();
   await page.goto("/admin");
   await page.getByLabel("22K (916)").fill("7,383");
   await page.getByRole("button", { name: "Save Rates" }).click();
@@ -230,4 +231,31 @@ test("no page scrolls sideways or logs an error at phone, tablet or desktop widt
     }
   }
   expect(problems).toEqual([]);
+});
+
+test("on a phone nothing overflows, and the menu, filters and buy bar work", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  for (const path of ["/", "/collections", "/products/dashashwamedh-filigree-ring", "/bag", "/showroom", "/stylist", "/try-on", "/login", "/info/heritage"]) {
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
+  }
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: "Rings", exact: true }).click();
+  await page.waitForURL(/category=rings/);
+  await expect(page.getByText("1 piece", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: /^Filter/ }).click();
+  const sheet = page.getByRole("dialog", { name: "Filter and sort" });
+  await sheet.getByRole("button", { name: "Clear" }).click();
+  await sheet.getByRole("button", { name: "Show 7 pieces" }).click();
+  await expect(sheet).toBeHidden();
+  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("dialog", { name: "Search" }).getByLabel("Search jewellery").fill("silver");
+  await page.keyboard.press("Enter");
+  await page.waitForURL(/q=silver/);
+  await page.goto("/products/dashashwamedh-filigree-ring");
+  await buy(page).getByRole("button", { name: "Add to bag" }).click();
+  await expect(page.getByRole("link", { name: "Shopping bag, 1 items" })).toBeVisible();
+  await context.close();
 });

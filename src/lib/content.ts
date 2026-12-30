@@ -14,14 +14,14 @@ export const CONTENT_BLOCKS: Block[] = [
   {
     key: "home.hero", title: "Homepage banner", aiKnowledge: false,
     fields: [
-      { name: "badge", label: "Badge", kind: "line" }, { name: "badgeMobile", label: "Badge on phones", kind: "line" }, { name: "heading", label: "Heading", kind: "line" },
+      { name: "heading", label: "Heading", kind: "line" },
       { name: "body", label: "Text", kind: "text" }, { name: "bodyMobile", label: "Text on phones", kind: "text" },
       { name: "image", label: "Image", kind: "image" }, { name: "imageAlt", label: "Image description", kind: "line" },
     ],
     defaults: {
-      badge: "BIS 916 Hallmarked • Bhaironath, Varanasi", badgeMobile: "BIS 916 Hallmarked • Varanasi", heading: "Timeless Kashi Craft, Styled for Today.",
-      body: `Since ${BRAND.founded}, Shri Sonawala Jewellers has brought authentic 22K gold, Kundan bridal sets, certified diamonds, and 925 sterling silver from our Bhaironath showroom to your doorstep.`,
-      bodyMobile: `Authentic 22K gold, Kundan bridal sets, certified diamonds & 925 silver from Bhaironath since ${BRAND.founded}.`,
+      heading: "Banaras gold, for every day and the big day.",
+      body: `Hallmarked 22K gold, Kundan bridal sets, certified diamonds and 925 silver, from our Varanasi showroom to your door. Since ${BRAND.founded}.`,
+      bodyMobile: `Hallmarked gold, Kundan, diamonds and silver from Varanasi, since ${BRAND.founded}.`,
       image: "/images/hero_bridal_kundan.webp", imageAlt: "22K gold Kundan and Polki bridal necklace set by Shri Sonawala Jewellers",
     },
   },

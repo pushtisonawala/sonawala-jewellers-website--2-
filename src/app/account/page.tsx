@@ -21,9 +21,9 @@ export default async function Account() {
   ]);
   const box = cx(card, "p-4 lg:p-6");
   return (
-    <PageShell site>
+    <PageShell>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div><span className="text-label-sm text-muted">{user.email}</span><h1 className="font-serif text-headline-md lg:text-headline-lg">Namaste, {user.name.split(" ")[0]}</h1></div>
+        <div><span className="text-label-sm text-muted">{user.email}</span><h1 className="font-display text-headline-md lg:text-headline-lg">Namaste, {user.name.split(" ")[0]}</h1></div>
         <div className="flex flex-wrap gap-2">
           {user.permissions.length > 0 && <Link href="/admin" className={cx(btn.accent, "px-4 py-2 text-label-md")}>Open Admin</Link>}
           <Link href="/wishlist" className={cx(btn.outline, "px-4 py-2 text-label-md")}>Wishlist</Link>
@@ -35,7 +35,7 @@ export default async function Account() {
           <section className={box}>
             <h2 className="mb-3 text-title-lg">Orders</h2>
             {orders.length ? <ul className="divide-y divide-line">{orders.map((o) => (
-              <li key={o.id}><Link href={`/order/${o.number}`} className="flex items-center justify-between gap-3 py-3 hover:text-primary"><span><span className="font-mono text-mono-sm text-primary">#{o.number} • {fmtDate(o.createdAt)}</span><span className="block text-title-md">{o.items[0]?.name}{o.items.length > 1 && ` and ${o.items.length - 1} more`}</span></span><span className="shrink-0 text-right"><span className="block text-title-md tabular-nums">{inr(o.total)}</span><span className="text-label-sm text-muted">{STATUS_LABEL[o.status]}</span></span></Link></li>
+              <li key={o.id}><Link href={`/order/${o.number}`} className="flex items-center justify-between gap-3 py-3 hover:text-primary"><span><span className="text-num-sm text-primary">#{o.number} • {fmtDate(o.createdAt)}</span><span className="block text-title-md">{o.items[0]?.name}{o.items.length > 1 && ` and ${o.items.length - 1} more`}</span></span><span className="shrink-0 text-right"><span className="block text-title-md tabular-nums">{inr(o.total)}</span><span className="text-label-sm text-muted">{STATUS_LABEL[o.status]}</span></span></Link></li>
             ))}</ul> : <p className="text-body-md text-muted">You have no orders yet. <Link href="/collections" className="text-primary underline">Browse the collection</Link></p>}
           </section>
           {visits.length > 0 && <section className={box}><h2 className="mb-3 text-title-lg">Showroom Visits</h2><ul className="divide-y divide-line">{visits.map((v) => <li key={v.id} className="flex justify-between gap-3 py-2 text-body-md"><span>{fmtDay(v.date)}, {v.slot}{v.product && ` • ${v.product.shortName}`}</span><span className="text-label-sm text-primary">{v.status === "CONFIRMED" ? "Confirmed" : "Requested"}</span></li>)}</ul></section>}

@@ -116,11 +116,3 @@ export async function recommend(base: ProductCard, seen: Seen = {}, limit = 4) {
     (p.stock ? 0 : 5);
   return all.filter((p) => p.id !== base.id).map((p) => [score(p), p] as const).sort((a, b) => b[0] - a[0]).slice(0, limit).map(([, p]) => p);
 }
-
-export async function categoryFloor(tiles: readonly { craft?: string; category?: string }[]) {
-  const all = await listProducts();
-  return tiles.map((t) => {
-    const prices = all.filter((p) => (!t.craft || p.crafts.includes(t.craft)) && (!t.category || p.category.slug === t.category)).map((p) => p.price);
-    return prices.length ? Math.min(...prices) : null;
-  });
-}

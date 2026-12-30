@@ -5,7 +5,7 @@ export function AdminPage({ title, text, action, children }: { title: string; te
   return (
     <>
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-bright px-4 py-4 lg:px-6">
-        <div><h1 className="font-serif text-headline-md lg:text-headline-lg">{title}</h1>{text && <p className="hidden text-body-md text-muted lg:block">{text}</p>}</div>
+        <div><h1 className="font-display text-headline-md lg:text-headline-lg">{title}</h1>{text && <p className="hidden text-body-md text-muted lg:block">{text}</p>}</div>
         {action}
       </header>
       <main id="main" className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6">{children}</main>
@@ -24,5 +24,5 @@ export function Table({ head, children, empty }: { head: string[]; children: Rea
     <div className="overflow-x-auto"><table className="w-full border-collapse text-left"><thead><tr className="border-b border-line text-label-sm text-muted">{head.map((h, i) => <th key={i} className="whitespace-nowrap py-2 pr-3">{h}</th>)}</tr></thead><tbody className="divide-y divide-line text-body-md [&_td]:py-2 [&_td]:pr-3">{children}</tbody></table></div>
   );
 }
-export const mono = "font-mono text-mono-sm tabular-nums whitespace-nowrap";
+export const mono = "text-num-sm tabular-nums whitespace-nowrap";
 export const small = "px-3 py-1 text-label-sm";

@@ -24,7 +24,7 @@ export default async function AiAdmin() {
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <Panel title="Settings"><AiForm {...settings} /></Panel>
         <Panel title="Last 7 Days"><p className="text-body-md">{chats} conversations. {n(used)} of {n(settings.dailyTokenBudget)} tokens used in the last 24 hours.</p><Table head={["Answered by", "Replies", "Tokens in", "Tokens out", "Avg time"]} empty="No conversations yet.">{byProvider.map((p) => <tr key={p.provider}><td>{p.provider}</td><td className={mono}>{p._count}</td><td className={mono}>{n(p._sum.inputTokens)}</td><td className={mono}>{n(p._sum.outputTokens)}</td><td className={mono}>{((p._avg.latencyMs ?? 0) / 1000).toFixed(1)}s</td></tr>)}</Table></Panel>
-        <Panel title="What Customers Ask"><p className="text-body-md text-muted">Shown without names. Conversations are deleted after 30 days.</p><ul className="divide-y divide-line">{recent.map((m) => <li key={m.id} className="py-2 text-body-md"><span className="mr-2 font-mono text-mono-sm text-muted">{fmtDateTime(m.createdAt)}</span>{m.content}</li>)}</ul></Panel>
+        <Panel title="What Customers Ask"><p className="text-body-md text-muted">Shown without names. Conversations are deleted after 30 days.</p><ul className="divide-y divide-line">{recent.map((m) => <li key={m.id} className="py-2 text-body-md"><span className="mr-2 text-num-sm text-muted">{fmtDateTime(m.createdAt)}</span>{m.content}</li>)}</ul></Panel>
         <Panel title="Replies Replaced or Failed"><Table head={["When", "Reason"]} empty="None in the last 7 days.">{problems.map((m) => <tr key={m.id}><td className={mono}>{fmtDateTime(m.createdAt)}</td><td>{m.error}</td></tr>)}</Table></Panel>
       </div>
     </AdminPage>

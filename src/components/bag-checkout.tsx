@@ -130,9 +130,9 @@ export function BagCheckout({ quote: q, user, addresses, payments, cod }: Props)
             <div className="flex min-w-0 items-center gap-2 lg:gap-3">
               <Link href={`/products/${l.slug}`} className="shrink-0"><Image src={l.image} alt={l.name} width={80} height={80} className="h-16 w-16 rounded-md object-cover lg:h-20 lg:w-20" /></Link>
               <div className="flex min-w-0 flex-col lg:gap-1">
-                <span className={cx("text-label-sm", l.metal === "SILVER_925" ? "text-gold" : "text-primary")}>{l.purityLabel} • {l.weight}{l.variantLabel !== "One size" && ` • Size ${l.variantLabel}`}</span>
+                <span className={cx("text-label-sm", "text-muted")}>{l.purityLabel}, {l.weight}{l.variantLabel !== "One size" && `, size ${l.variantLabel}`}</span>
                 <h2 className="text-title-md"><Link href={`/products/${l.slug}`} className="hover:text-primary"><span className="lg:hidden">{l.shortName}</span><span className="hidden lg:inline">{l.name}</span></Link></h2>
-                <span className="hidden font-mono text-mono-sm tabular-nums text-muted lg:inline">SKU: {l.sku}</span>
+                <span className="hidden text-num-sm tabular-nums text-muted lg:inline">SKU: {l.sku}</span>
                 <span className="text-title-md tabular-nums lg:hidden">{inr(l.lineTotal)}</span>
                 {l.problem && <span role="alert" className="text-label-sm text-danger">{l.problem}</span>}
               </div>
@@ -140,26 +140,26 @@ export function BagCheckout({ quote: q, user, addresses, payments, cod }: Props)
             <div className="flex shrink-0 flex-col items-end gap-1">
               <span className="hidden text-title-lg tabular-nums lg:inline">{inr(l.lineTotal)}</span>
               {l.compareAt && <span className="hidden text-label-md tabular-nums text-muted line-through lg:inline">{inr(l.compareAt * l.quantity)}</span>}
-              <div className="flex items-center rounded-full border border-line">
-                <button type="button" disabled={busy} aria-label={l.quantity === 1 ? `Remove ${l.name}` : `One fewer ${l.name}`} onClick={() => change(() => api(`/api/cart/items/${l.id}`, "PATCH", { quantity: l.quantity - 1 }))} className="flex h-7 w-8 items-center justify-center rounded-l-full text-muted hover:text-primary"><Icon name={l.quantity === 1 ? "delete" : "remove"} size={14} /></button>
-                <span aria-label="Quantity" className="min-w-5 text-center font-mono text-mono-sm">{l.quantity}</span>
-                <button type="button" disabled={busy || l.quantity >= l.available} aria-label={`One more ${l.name}`} onClick={() => change(() => api(`/api/cart/items/${l.id}`, "PATCH", { quantity: l.quantity + 1 }))} className="flex h-7 w-8 items-center justify-center rounded-r-full text-muted hover:text-primary disabled:opacity-40"><Icon name="add" size={14} /></button>
+              <div className="flex items-center rounded-md border border-line">
+                <button type="button" disabled={busy} aria-label={l.quantity === 1 ? `Remove ${l.name}` : `One fewer ${l.name}`} onClick={() => change(() => api(`/api/cart/items/${l.id}`, "PATCH", { quantity: l.quantity - 1 }))} className="flex h-10 w-10 items-center justify-center rounded-l-md text-muted hover:text-primary"><Icon name={l.quantity === 1 ? "delete" : "remove"} size={14} /></button>
+                <span aria-label="Quantity" className="min-w-4 text-center text-num-sm">{l.quantity}</span>
+                <button type="button" disabled={busy || l.quantity >= l.available} aria-label={`One more ${l.name}`} onClick={() => change(() => api(`/api/cart/items/${l.id}`, "PATCH", { quantity: l.quantity + 1 }))} className="flex h-10 w-10 items-center justify-center rounded-r-md text-muted hover:text-primary disabled:opacity-40"><Icon name="add" size={14} /></button>
               </div>
             </div>
           </article>
         ))}
 
         <section className={cx(card, "flex flex-col gap-2 p-3 lg:gap-3 lg:p-4")}>
-          <h2 className="text-title-md lg:text-title-lg"><span className="lg:hidden">Delivery or Showroom Pickup</span><span className="hidden lg:inline">Choose Delivery or Bhaironath Pickup</span></h2>
+          <h2 className="text-title-md lg:text-title-lg"><span className="lg:hidden">Delivery or pickup</span><span className="hidden lg:inline">Delivery or pickup</span></h2>
           <div className="grid gap-2 lg:grid-cols-2 lg:gap-3">
-            <label className={option(mode === "DELIVERY")}><span className="flex items-center justify-between"><span className="text-body-md lg:text-title-md">Insured Home Delivery</span><input type="radio" name="fulfilment" checked={mode === "DELIVERY"} onChange={() => setMode("DELIVERY")} /></span><span className="hidden text-body-md text-muted lg:block">Sequel / BlueDart insured courier • {shipping ? inr(shipping) : "Free"}</span></label>
-            <label className={option(mode === "PICKUP")}><span className="flex items-center justify-between"><span className="text-body-md lg:text-title-md">Bhaironath <span className="hidden lg:inline">Showroom </span>Pickup</span><input type="radio" name="fulfilment" checked={mode === "PICKUP"} onChange={() => setMode("PICKUP")} /></span><span className="hidden text-body-md text-muted lg:block">Ready in 2 hrs at K-45/9, Varanasi</span></label>
+            <label className={option(mode === "DELIVERY")}><span className="flex items-center justify-between"><span className="text-body-md lg:text-title-md">Insured home delivery</span><input type="radio" name="fulfilment" checked={mode === "DELIVERY"} onChange={() => setMode("DELIVERY")} /></span><span className="hidden text-body-md text-muted lg:block">Sequel / BlueDart insured courier • {shipping ? inr(shipping) : "Free"}</span></label>
+            <label className={option(mode === "PICKUP")}><span className="flex items-center justify-between"><span className="text-body-md lg:text-title-md">Bhaironath <span className="hidden lg:inline">showroom </span>pickup</span><input type="radio" name="fulfilment" checked={mode === "PICKUP"} onChange={() => setMode("PICKUP")} /></span><span className="hidden text-body-md text-muted lg:block">Ready in 2 hrs at K-45/9, Varanasi</span></label>
           </div>
           <p className="text-body-md text-primary">{mode === "PICKUP" ? "Your parcel will be reserved at K-45/9 Bhaironath Showroom for 48 hours." : "Tamper-evident insured parcel with BIS hallmark certificate & Banarasi velvet box."}</p>
         </section>
 
         <section className={cx(card, "flex flex-col gap-3 p-3 lg:p-4")}>
-          <div className="flex items-center justify-between"><h2 className="text-title-md lg:text-title-lg">Your Details</h2>{!user && <Link href="/login?next=/bag" className="text-label-sm text-primary hover:underline">Sign in for saved addresses</Link>}</div>
+          <div className="flex items-center justify-between"><h2 className="text-title-md lg:text-title-lg">Your details</h2>{!user && <Link href="/login?next=/bag" className="text-label-sm text-primary hover:underline">Sign in for saved addresses</Link>}</div>
           <div className="grid gap-3 lg:grid-cols-3">
             <Field label="Full name" error={bad.name}><Input name="name" required autoComplete="name" defaultValue={user?.name} /></Field>
             <Field label="Email" error={bad.email}><Input name="email" type="email" required autoComplete="email" defaultValue={user?.email} /></Field>
@@ -168,11 +168,11 @@ export function BagCheckout({ quote: q, user, addresses, payments, cod }: Props)
           {mode === "DELIVERY" && (
             <>
               {addresses.length > 0 && (
-                <Field label="Saved addresses"><select className="rounded-full border border-line bg-low px-4 py-2 text-body-md" onChange={(e) => { const a = addresses.find((x) => x.id === e.target.value); setAddress({ line1: a?.line1 ?? "", line2: a?.line2 ?? "", city: a?.city ?? "", state: a?.state ?? "", pincode: a?.pincode ?? "" }); }}>{addresses.map((a) => <option key={a.id} value={a.id}>{a.line1}, {a.city} {a.pincode}</option>)}<option value="">Use a new address</option></select></Field>
+                <Field label="Saved addresses"><select className="rounded-md border border-line bg-bright px-3 py-3 lg:py-2.5 text-body-md" onChange={(e) => { const a = addresses.find((x) => x.id === e.target.value); setAddress({ line1: a?.line1 ?? "", line2: a?.line2 ?? "", city: a?.city ?? "", state: a?.state ?? "", pincode: a?.pincode ?? "" }); }}>{addresses.map((a) => <option key={a.id} value={a.id}>{a.line1}, {a.city} {a.pincode}</option>)}<option value="">Use a new address</option></select></Field>
               )}
               <Field label="Address" error={bad["address.line1"]}><Input required autoComplete="address-line1" placeholder="House number and street" {...set("line1")} /></Field>
               <Field label="Landmark or area (optional)"><Input autoComplete="address-line2" {...set("line2")} /></Field>
-              <div className="grid gap-3 lg:grid-cols-3">
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 max-lg:[&>*:last-child]:col-span-2">
                 <Field label="PIN code" error={bad["address.pincode"] ?? (fee && !fee.ok ? fee.message : undefined)} hint={fee?.ok ? fee.message.replace(/^Same-day.*/, "We deliver to this PIN code") : undefined}><Input required inputMode="numeric" maxLength={6} autoComplete="postal-code" {...set("pincode")} /></Field>
                 <Field label="City" error={bad["address.city"]}><Input required autoComplete="address-level2" {...set("city")} /></Field>
                 <Field label="State" error={bad["address.state"]}><Input required autoComplete="address-level1" {...set("state")} /></Field>
@@ -184,21 +184,21 @@ export function BagCheckout({ quote: q, user, addresses, payments, cod }: Props)
       </div>
 
       <aside className={cx(card, "flex flex-col gap-3 p-3 lg:sticky lg:top-24 lg:col-span-5 lg:gap-4 lg:p-6")}>
-        <h2 className="hidden text-title-lg lg:block">Order Summary</h2>
+        <h2 className="hidden text-title-lg lg:block">Order summary</h2>
         {q.coupon ? (
           <div className="flex items-center justify-between gap-2"><p className={cx("text-label-sm", q.coupon.problem ? "text-danger" : "text-success")}>{q.coupon.problem ?? `${q.coupon.code} applied: ${q.coupon.description}`}</p><button type="button" disabled={busy} onClick={() => change(() => api("/api/cart/coupon", "DELETE"))} className="text-label-sm text-primary underline">Remove</button></div>
         ) : (
           <div className="flex items-center gap-2">
-            <input value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (code.trim()) void change(() => api("/api/cart/coupon", "POST", { code })); } }} aria-label="Promo code" placeholder="Enter code (try KASHI15)" className="min-w-0 flex-1 rounded-full border border-line bg-low px-4 py-2 font-mono text-mono-md focus:border-primary focus:ring-0" />
+            <input value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (code.trim()) void change(() => api("/api/cart/coupon", "POST", { code })); } }} aria-label="Promo code" placeholder="Enter code (try KASHI15)" className="min-w-0 flex-1 rounded-md border border-line bg-bright px-3 py-3 lg:py-2.5 text-num-md focus:border-primary focus:ring-0" />
             <button type="button" disabled={busy || !code.trim()} onClick={() => change(() => api("/api/cart/coupon", "POST", { code }))} className={cx(btn.outline, "px-4 py-2 text-label-md")}>Apply</button>
           </div>
         )}
         <dl className="flex flex-col gap-2 border-t border-line pt-3 text-body-md">
-          <div className="flex justify-between"><dt className="text-muted">Subtotal ({q.itemCount} {q.itemCount === 1 ? "item" : "items"})</dt><dd className="font-mono text-mono-md tabular-nums">{inr(q.subtotal)}</dd></div>
-          {q.discount > 0 && <div className="flex justify-between"><dt className="text-muted">Discount ({q.coupon?.code})</dt><dd className="font-mono text-mono-md tabular-nums text-success">−{inr(q.discount)}</dd></div>}
-          <div className="flex justify-between"><dt className="text-muted">Insured Shipping</dt><dd className="text-label-md text-success">{shipping ? inr(shipping) : "Free"}</dd></div>
-          <div className="flex justify-between"><dt className="text-muted">3% Jewellery GST</dt><dd className="text-label-md">Included</dd></div>
-          <div className="flex justify-between border-t border-line pt-3 text-title-lg"><dt>Payable Total</dt><dd className="tabular-nums">{inr(total)}</dd></div>
+          <div className="flex justify-between"><dt className="text-muted">Subtotal ({q.itemCount} {q.itemCount === 1 ? "item" : "items"})</dt><dd className="text-num-md tabular-nums">{inr(q.subtotal)}</dd></div>
+          {q.discount > 0 && <div className="flex justify-between"><dt className="text-muted">Discount ({q.coupon?.code})</dt><dd className="text-num-md tabular-nums text-success">−{inr(q.discount)}</dd></div>}
+          <div className="flex justify-between"><dt className="text-muted">Insured shipping</dt><dd className="text-label-md text-success">{shipping ? inr(shipping) : "Free"}</dd></div>
+          <div className="flex justify-between"><dt className="text-muted">3% GST</dt><dd className="text-label-md">Included</dd></div>
+          <div className="flex justify-between border-t border-line pt-3 text-title-lg"><dt>Total to pay</dt><dd className="tabular-nums">{inr(total)}</dd></div>
         </dl>
         {cod && mode === "DELIVERY" && (
           <fieldset className="flex flex-col gap-2 text-body-md"><legend className="mb-1 text-label-sm text-muted">Payment</legend>
@@ -215,7 +215,7 @@ export function BagCheckout({ quote: q, user, addresses, payments, cod }: Props)
       <dialog ref={mock} onCancel={() => { settle.current?.(null); setMockSession(null); }} aria-labelledby="mock-title" className="w-full max-w-md rounded-lg border border-line bg-bright p-6">
         <div className="flex flex-col gap-3">
           <span className="self-start rounded-full bg-amber px-3 py-1 text-label-sm text-accent-ink">Development only</span>
-          <h2 id="mock-title" className="font-serif text-headline-md">Simulated Payment</h2>
+          <h2 id="mock-title" className="font-display text-headline-md">Simulated Payment</h2>
           <p className="text-body-md text-muted">No Razorpay keys are set, so no money moves. Choose an outcome to test the rest of the checkout.</p>
           <p className="text-title-lg tabular-nums">{mockSession && inr(mockSession.amount)}</p>
           <button type="button" onClick={() => mockOutcome("success")} className={cx(btn.primary, "py-3 text-label-lg")}>Simulate Successful Payment</button>

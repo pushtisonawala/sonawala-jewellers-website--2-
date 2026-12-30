@@ -13,7 +13,7 @@ export const queueStoreEmail = (subject: string, body: string, tx: Tx = db) => {
 
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const html = (body: string) =>
-  `<div style="background:#F7FAFA;padding:24px;font-family:Lato,Arial,sans-serif;color:#181C1D"><div style="max-width:560px;margin:auto;background:#fff;border:1px solid #BFC8CA;border-radius:16px;padding:24px"><p style="font:600 24px 'Cormorant Garamond',Georgia,serif;margin:0 0 16px;color:#004149">Shri Sonawala Jewellers</p>${escape(body)
+  `<div style="background:#F8EEEC;padding:24px;font-family:Arial,Helvetica,sans-serif;color:#181C1D"><div style="max-width:560px;margin:auto;background:#fff;border-radius:8px;padding:24px"><p style="font:600 22px Arial,Helvetica,sans-serif;margin:0 0 16px;color:#004149">Shri Sonawala Jewellers</p>${escape(body)
     .split("\n\n")
     .map((p) => `<p style="font-size:15px;line-height:22px">${p.replace(/\n/g, "<br>").replace(/(https?:\/\/\S+)/g, '<a href="$1" style="color:#004149">$1</a>')}</p>`)
     .join("")}</div></div>`;

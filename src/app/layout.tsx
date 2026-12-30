@@ -1,7 +1,4 @@
-import "@fontsource/cormorant-garamond/600.css";
-import "@fontsource/lato/400.css";
-import "@fontsource/lato/700.css";
-import "@fontsource/spline-sans-mono/500.css";
+import "@fontsource-variable/anek-latin/wdth.css";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";

@@ -1,41 +1,43 @@
 import Link from "next/link";
-import { BRAND } from "@/lib/brand";
+import { Icon } from "./icon";
+import { btn, cx, Fold } from "./ui";
+import { BRAND, HOURS } from "@/lib/brand";
+import { HOME_TILES, tileHref } from "@/lib/home";
 
-const HELP = [["Track an Order", "/track"], ["Exchange & Buyback", "/info/exchange-and-buyback"], ["Delivery & Pickup", "/info/delivery-and-pickup"], ["Jewellery Care", "/info/jewellery-care"], ["Our Heritage", "/info/heritage"]];
-const Help = () => <nav aria-label="Help" className="flex flex-wrap gap-x-4 gap-y-2">{HELP.map(([t, h]) => <Link key={h} href={h} className="text-body-md text-mist hover:underline">{t}</Link>)}</nav>;
+const SHOP = HOME_TILES.map((t) => [t.title, tileHref(t)] as const);
+const HELP = [["Track an order", "/track"], ["Delivery and pickup", "/info/delivery-and-pickup"], ["Exchange and buyback", "/info/exchange-and-buyback"], ["Jewellery care", "/info/jewellery-care"], ["Our heritage", "/info/heritage"]] as const;
+const List = ({ links }: { links: readonly (readonly [string, string])[] }) => <ul className="flex flex-col gap-3">{links.map(([t, h]) => <li key={h}><Link href={h} className="hover:text-primary hover:underline">{t}</Link></li>)}</ul>;
+const Visit = () => (
+  <div className="flex flex-col gap-3">
+    <p className="max-w-xs">{BRAND.addressMobile}</p>
+    <dl className="grid max-w-[260px] grid-cols-[auto_1fr] gap-x-4 gap-y-1">{HOURS.map(([d, h]) => <div key={d} className="contents"><dt>{d}</dt><dd className="tabular-nums">{h}</dd></div>)}</dl>
+  </div>
+);
 
-export function Footer({ kind = "full" }: { kind?: "full" | "slim" }) {
+export function Footer({ kind = "full", className }: { kind?: "full" | "slim"; className?: string }) {
+  const end = <p className="text-label-sm text-muted">© {new Date().getFullYear()} {BRAND.name}. Varanasi, since {BRAND.founded}.</p>;
+  if (kind === "slim") return <footer className={cx("border-t border-line", className)}><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-6 lg:px-6">{end}<a href={BRAND.phoneHref} className="text-label-sm text-primary">{BRAND.phone}</a></div></footer>;
+  const contact = (
+    <div className="grid grid-cols-2 gap-3 lg:flex">
+      <a href={BRAND.phoneHref} className={cx(btn.outline, "gap-2 px-5 py-3 text-label-md")}><Icon name="call" size={18} /> Call us</a>
+      <a href={BRAND.mapUrl} target="_blank" rel="noreferrer" className={cx(btn.outline, "gap-2 px-5 py-3 text-label-md")}><Icon name="location_on" size={18} /> Directions</a>
+    </div>
+  );
   return (
-    <footer className="bg-primary text-white">
-      <div className="flex flex-col gap-2 px-4 py-6 lg:hidden">
-        <h2 className="font-serif text-headline-md">{BRAND.name}</h2>
-        <p className="text-body-md text-mist">{kind === "full" ? BRAND.addressMobile : BRAND.addressShort}</p>
-        {kind === "full" && <><p className="font-mono text-mono-sm tabular-nums text-accent">{BRAND.hoursShort}</p><a href={BRAND.phoneHref} className="font-mono text-mono-md tabular-nums">{BRAND.phone}</a><Help /></>}
+    <footer className="bg-gulabi-soft">
+      <div className="mx-auto max-w-7xl px-4 pb-24 pt-10 lg:px-6 lg:pb-10 lg:pt-16">
+        <div className="lg:hidden">
+          {contact}
+          <div className="mt-6 border-t border-line [&_details]:border-[#E6D8D5]"><Fold title="Shop"><List links={SHOP} /></Fold><Fold title="Help"><List links={HELP} /></Fold><Fold title="Visit us"><Visit /></Fold></div>
+        </div>
+        <div className="hidden grid-cols-12 gap-8 text-body-md text-muted lg:grid">
+          <div className="col-span-5 flex flex-col items-start gap-5"><p className="font-display text-headline-lg text-primary">{BRAND.name}</p>{contact}</div>
+          <div className="col-span-2"><h2 className="mb-4 text-title-md text-ink">Shop</h2><List links={SHOP} /></div>
+          <div className="col-span-2"><h2 className="mb-4 text-title-md text-ink">Help</h2><List links={HELP} /></div>
+          <div className="col-span-3"><h2 className="mb-4 text-title-md text-ink">Visit us</h2><Visit /></div>
+        </div>
+        <div className="mt-8 lg:mt-14">{end}</div>
       </div>
-      {kind === "slim" ? (
-        <div className="mx-auto hidden max-w-7xl grid-cols-2 gap-6 px-6 py-8 lg:grid">
-          <div className="flex flex-col gap-2"><h2 className="font-serif text-headline-md">{BRAND.name}</h2><p className="text-body-md text-mist">{BRAND.addressMedium}</p></div>
-          <div className="flex flex-col items-end justify-center gap-1"><a href={BRAND.phoneHref} className="font-mono text-mono-md tabular-nums">{BRAND.phone}</a><p className="font-mono text-mono-sm tabular-nums text-accent">{BRAND.hoursShort}</p></div>
-        </div>
-      ) : (
-        <div className="mx-auto hidden max-w-7xl grid-cols-12 gap-6 px-6 py-8 lg:grid">
-          <div className="col-span-5 flex flex-col gap-2">
-            <h2 className="font-serif text-headline-md">{BRAND.name}</h2>
-            <p className="text-body-md text-mist">{BRAND.addressFull}</p>
-            <p className="whitespace-nowrap font-mono text-mono-sm tabular-nums tracking-tight text-accent">{BRAND.hours}</p>
-          </div>
-          <div className="col-span-3 flex flex-col gap-2">
-            <h3 className="text-title-md">Collections</h3>
-            {[["22K Bridal Gold", "22k-gold"], ["Kundan & Polki", "kundan-polki"], ["925 Sterling Silver", "925-silver"], ["Certified Diamonds", "diamond-studio"]].map(([t, s]) => <Link key={s} href={`/collections?craft=${s}`} className="text-body-md text-mist hover:underline">{t}</Link>)}
-          </div>
-          <div className="col-span-4 flex flex-col gap-2">
-            <h3 className="text-title-md">Showroom Concierge</h3>
-            <a href={BRAND.phoneHref} className="font-mono text-mono-md tabular-nums">{BRAND.phone}</a>
-            <p className="text-body-md text-mist">UPI, Cards, Net Banking &amp; In-Store Custom Orders welcome.</p>
-            <Help />
-          </div>
-        </div>
-      )}
     </footer>
   );
 }

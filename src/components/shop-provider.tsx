@@ -56,7 +56,7 @@ export function ShopProvider({ count: initial, saved: initialSaved, signedIn, ch
   return (
     <Ctx.Provider value={value}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-6 z-50 flex justify-center">
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-24 z-50 lg:bottom-6 flex justify-center">
         {toast && <p className={`pointer-events-auto rounded-lg px-4 py-3 text-body-md ${toast.tone === "error" ? "bg-danger-soft text-danger-ink" : "bg-ink text-white"}`}>{toast.message}</p>}
       </div>
     </Ctx.Provider>

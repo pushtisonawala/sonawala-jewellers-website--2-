@@ -160,7 +160,7 @@ export function TryOnStudio({ pieces, initial, children }: { pieces: ProductCard
     <div className="grid items-start gap-3 lg:grid-cols-12 lg:gap-6">
       <div className="flex flex-col gap-3 lg:col-span-7 lg:rounded-lg lg:border lg:border-line lg:bg-bright lg:p-4">
         <div className="hidden items-center justify-between gap-3 lg:flex">
-          <div><h1 className="font-serif text-headline-lg">Live Bridal &amp; Everyday Try-On</h1><p className="text-body-md text-muted">Preview 22K Kundan, Diamond &amp; Silver pieces before visiting Bhaironath</p></div>
+          <div><h1 className="font-display text-headline-lg">Live Bridal &amp; Everyday Try-On</h1><p className="text-body-md text-muted">Preview 22K Kundan, Diamond &amp; Silver pieces before visiting Bhaironath</p></div>
           <span role="status" className="shrink-0 rounded-full bg-tint px-3 py-1 text-label-sm text-primary">{badge}</span>
         </div>
         <div className="relative aspect-[3/4] overflow-hidden rounded-lg border border-line bg-low lg:aspect-[4/3]">
@@ -169,18 +169,18 @@ export function TryOnStudio({ pieces, initial, children }: { pieces: ProductCard
           <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 rounded-lg border border-line bg-bright/95 p-2 lg:inset-x-4 lg:bottom-4 lg:gap-3 lg:p-3">
             <div className="flex min-w-0 items-center gap-2 lg:gap-3">
               <Image src={piece.image} alt="" width={56} height={56} className="h-11 w-11 shrink-0 rounded-md object-cover lg:h-14 lg:w-14" />
-              <div className="min-w-0"><span className="hidden text-label-sm text-primary lg:block">{piece.purityLabel} • {note}</span><h2 className="truncate text-title-md"><span className="lg:hidden">{piece.shortName}</span><span className="hidden lg:inline">{piece.name}</span></h2><span className="font-mono text-mono-sm tabular-nums text-muted">{inr(piece.price)}<span className="hidden lg:inline"> • {piece.weight}</span></span></div>
+              <div className="min-w-0"><span className="hidden text-label-sm text-primary lg:block">{piece.purityLabel} • {note}</span><h2 className="truncate text-title-md"><span className="lg:hidden">{piece.shortName}</span><span className="hidden lg:inline">{piece.name}</span></h2><span className="text-num-sm tabular-nums text-muted">{inr(piece.price)}<span className="hidden lg:inline"> • {piece.weight}</span></span></div>
             </div>
-            <div className="shrink-0"><AddToBag key={piece.id} product={piece} label="Add to Bag" className="px-3 py-1 text-label-sm lg:px-4 lg:py-2 lg:text-label-md" /></div>
+            <div className="shrink-0"><AddToBag key={piece.id} product={piece} label="Add to bag" className="px-4 py-2.5 text-label-md lg:px-4 lg:py-2 lg:text-label-md" /></div>
           </div>
         </div>
         <p className="text-center text-label-md font-normal text-muted lg:hidden">{badge} • {note}</p>
         {!worn && <label className="flex items-center gap-3 text-label-md text-muted">Size<input type="range" min={0.6} max={1.6} step={0.02} value={scale} onChange={(e) => setScale(Number(e.target.value))} className="flex-1 accent-primary" /><button type="button" onClick={() => { setScale(1); setShift({ x: 0, y: 0 }); }} className="text-label-sm text-primary underline">Reset</button></label>}
-        <div className="flex flex-wrap items-center justify-between gap-3 lg:pt-1">
-          <div className="flex flex-wrap items-center gap-2"><span className="hidden text-label-md text-muted lg:inline">Lighting:</span>{LIGHTS.map((l, i) => <button key={l.name} type="button" aria-pressed={i === light} onClick={() => setLight(i)} className={cx("rounded-full border px-3 py-1 text-label-sm", i === light ? "border-primary bg-primary text-white" : "border-line hover:border-primary")}>{l.name}</button>)}</div>
+        <div className="flex flex-wrap items-center justify-between gap-3 max-lg:flex-col-reverse max-lg:items-stretch lg:pt-1">
+          <div className="flex flex-wrap items-center gap-2"><span className="hidden text-label-md text-muted lg:inline">Lighting:</span>{LIGHTS.map((l, i) => <button key={l.name} type="button" aria-pressed={i === light} onClick={() => setLight(i)} className={cx("rounded-full border px-4 py-2 text-label-sm", i === light ? "border-primary bg-primary text-white" : "border-line hover:border-primary")}>{l.name}</button>)}</div>
           <div className="flex items-center gap-2">
             {photo !== MODEL && <button type="button" onClick={() => setPhoto(MODEL)} className="text-label-sm text-primary underline">Use our model</button>}
-            <button type="button" onClick={() => upload.current?.click()} className={cx(btn.outline, "gap-1 px-3 py-1 text-label-sm")}><Icon name="photo_camera" size={14} /> Upload Your Photo</button>
+            <button type="button" onClick={() => upload.current?.click()} className={cx(btn.primary, "gap-2 px-4 py-3 text-label-md max-lg:flex-1")}><Icon name="photo_camera" size={18} /> Use your own photo</button>
             <input ref={upload} type="file" accept="image/*" className="hidden" aria-label="Upload your photo" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; if (!f.type.startsWith("image/")) return setProblem("Please choose a photo."); setPhoto(URL.createObjectURL(f)); }} />
           </div>
         </div>
@@ -190,7 +190,7 @@ export function TryOnStudio({ pieces, initial, children }: { pieces: ProductCard
       <div className="flex flex-col gap-3 lg:col-span-5 lg:gap-4">
         <section className="hidden flex-col gap-3 rounded-lg border border-line bg-bright p-4 lg:flex">
           <h2 className="text-title-lg">Try On Another Piece</h2>
-          <div className="grid grid-cols-2 gap-2">{pieces.map((p) => <button key={p.id} {...choose(p)} className={cx("flex items-center gap-2 rounded-md border p-2 text-left", p.slug === slug ? "border-primary bg-low" : "border-line hover:border-primary")}><Image src={p.image} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-sm object-cover" /><span><span className="block text-title-md">{p.shortName}</span><span className="font-mono text-mono-sm tabular-nums text-muted">{inr(p.price)}</span></span></button>)}</div>
+          <div className="grid grid-cols-2 gap-2">{pieces.map((p) => <button key={p.id} {...choose(p)} className={cx("flex items-center gap-2 rounded-md border p-2 text-left", p.slug === slug ? "border-primary bg-low" : "border-line hover:border-primary")}><Image src={p.image} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-sm object-cover" /><span><span className="block text-title-md">{p.shortName}</span><span className="text-num-sm tabular-nums text-muted">{inr(p.price)}</span></span></button>)}</div>
         </section>
         <div className="grid grid-cols-4 gap-1 lg:hidden">{pieces.map((p) => <button key={p.id} {...choose(p)} className={cx("rounded-md border bg-bright p-1 text-center", p.slug === slug ? "border-primary" : "border-line")}><Image src={p.image} alt="" width={120} height={120} className="mb-1 aspect-square w-full rounded-sm object-cover" /><span className="text-label-sm">{p.metal === "GOLD_18K" || p.tryOnAnchor !== "NECK" ? SHORT[p.tryOnAnchor!] : "Bridal"}</span></button>)}</div>
         {children}

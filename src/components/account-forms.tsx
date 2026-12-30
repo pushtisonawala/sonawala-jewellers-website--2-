@@ -89,6 +89,6 @@ export const ContactForm = () => (
   <ApiForm url="/api/contact" submit="Send Enquiry" done="Thank you. Our team will reply by email or phone." reset>
     <Field label="Your name"><Input name="name" required autoComplete="name" /></Field>
     <div className="grid gap-3 md:grid-cols-2"><Field label="Email"><Input name="email" type="email" required autoComplete="email" /></Field><Field label="Mobile (optional)"><Input name="phone" type="tel" autoComplete="tel" /></Field></div>
-    <Field label="How can we help?"><textarea name="message" rows={4} required minLength={10} className="w-full rounded-md border border-line bg-low px-4 py-2 text-body-md focus:border-primary focus:ring-1 focus:ring-primary" /></Field>
+    <Field label="How can we help?"><textarea name="message" rows={4} required minLength={10} className="w-full rounded-md border border-line bg-bright px-3 py-3 text-body-md focus:border-primary focus:ring-1 focus:ring-primary" /></Field>
   </ApiForm>
 );

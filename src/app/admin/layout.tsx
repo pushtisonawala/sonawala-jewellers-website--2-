@@ -10,7 +10,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!user) redirect("/login?next=/admin");
   if (!user.permissions.length) redirect("/account");
   return (
-    <div className="min-h-screen lg:flex">
+    <div className="min-h-screen bg-surface lg:flex">
       <AdminNav permissions={user.permissions} who={`${user.name} • ${user.roleName}`} />
       <div className="flex min-w-0 flex-1 flex-col">{children}</div>
     </div>

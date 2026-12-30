@@ -16,10 +16,12 @@ export const BRAND = {
   mapUrl: "https://www.google.com/maps/search/?api=1&query=Shri+Sonawala+Jewellers+Bhaironath+Varanasi",
 } as const;
 
+export const HOURS = [["Mon to Thu, Sat", "10 am – 8:30 pm"], ["Friday", "11 am – 8:30 pm"], ["Sunday", "Closed"]] as const;
+
 export const CRAFTS = [
   { slug: "22k-gold", nav: "22K Gold", chip: "22K Gold" },
   { slug: "kundan-polki", nav: "Kundan & Polki", chip: "Kundan" },
-  { slug: "diamond-studio", nav: "Diamond Studio", chip: "Diamond" },
+  { slug: "diamond-studio", nav: "Diamonds", chip: "Diamond" },
   { slug: "925-silver", nav: "925 Silver", chip: "925 Silver" },
 ] as const;
 
