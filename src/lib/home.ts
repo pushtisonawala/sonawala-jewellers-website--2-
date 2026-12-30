@@ -15,8 +15,8 @@ export const METAL_TILES = [
 ] as const;
 /** Pictures for the category pages' banners. */
 export const CATEGORY_ART = [
-  { category: "earrings", image: "/images/cut_jhumka.webp", tone: "bg-gulabi text-white" }, { category: "rings", image: "/images/cut_ring.webp", tone: "bg-gulabi-soft text-ink" },
-  { category: "necklaces", image: "/images/cut_haar.webp", tone: "bg-primary text-white" }, { category: "bangles", image: "/images/cut_bangles.webp", tone: "bg-gulabi text-white" },
-  { category: "pendants", image: "/images/cut_pendant.webp", tone: "bg-gulabi-soft text-ink" }, { category: "anklets", image: "/images/cut_payal.webp", tone: "bg-[#24505A] text-white" },
+  { category: "earrings", image: "/images/cut_jhumka.webp" }, { category: "rings", image: "/images/cut_ring.webp" },
+  { category: "necklaces", image: "/images/cut_haar.webp" }, { category: "bangles", image: "/images/cut_bangles.webp" },
+  { collection: "wedding-gifting", image: "/images/cut_haar.webp" }, { category: "pendants", image: "/images/cut_pendant.webp" }, { category: "anklets", image: "/images/cut_payal.webp" },
 ] as const;
 export const tileHref = (t: { craft?: string; category?: string }) => `/collections?${new URLSearchParams(Object.entries({ craft: t.craft, category: t.category }).filter((e): e is [string, string] => Boolean(e[1])))}`;

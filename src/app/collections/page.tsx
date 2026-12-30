@@ -44,17 +44,17 @@ export default async function Collections({ searchParams }: { searchParams: Sear
     db.category.findMany({ where: { products: { some: { status: "PUBLISHED" } } }, orderBy: { sortOrder: "asc" } }),
   ]);
   const name = q ? `Results for “${q}”` : named && cat ? `${named.shortName} ${cat.name}` : (named?.name ?? cat?.name);
-  const art = q ? undefined : [...METAL_TILES, ...CATEGORY_ART].find((t) => ("craft" in t ? t.craft === craft : t.category === category)) ?? (craft || category || collection ? undefined : METAL_TILES[1]);
+  const art = q ? undefined : [...METAL_TILES, ...CATEGORY_ART].find((t) => ("craft" in t ? t.craft === craft : "collection" in t ? t.collection === collection : t.category === category)) ?? (craft || category || collection ? undefined : METAL_TILES[1]);
   const filters = { categories: categories.map((c) => ({ slug: c.slug, name: c.name })) };
   return (
     <>
       <OfferBar />
       <SiteHeader tabs={false} />
       <main id="main">
-        <div className={cx("overflow-hidden", art?.tone ?? "bg-gulabi-soft")}>
+        <div className="overflow-hidden bg-gulabi-soft">
           <div className="mx-auto flex h-36 max-w-7xl items-center justify-between px-4 lg:h-56 lg:px-6">
             <div className="min-w-0 max-w-[62%]"><h1 className="break-words font-display text-headline-lg lg:text-display-lg">{name ?? "All jewellery"}</h1>{intent && <p className="mt-1 text-body-md">Matching {describe(intent)}</p>}</div>
-            {art && <Image src={art.image} alt="" width={520} height={420} priority className="h-[84%] w-[42%] max-w-[420px] object-contain [filter:drop-shadow(0_10px_10px_rgb(0_0_0/.3))]" />}
+            {art && <Image src={art.image} alt="" width={520} height={420} priority className="h-[84%] w-[42%] max-w-[420px] object-contain [filter:drop-shadow(0_10px_10px_rgb(96_58_44/.3))]" />}
           </div>
         </div>
         <div className="mx-auto w-full max-w-7xl px-4 pb-14 pt-5 lg:min-h-[800px] lg:px-6 lg:pb-24 lg:pt-8">
