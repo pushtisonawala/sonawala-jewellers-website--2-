@@ -21,24 +21,22 @@ const html = (body: string) =>
 const MAX_ATTEMPTS = 5;
 
 export async function deliverQueued(limit = 20) {
+  const e = env();
+  // With no provider in production, messages wait untouched and go out once one is connected.
+  if (!has.smtp() && e.isProduction) return 0;
   // Claims rows first so two workers never send the same email.
   const rows = await db.$queryRaw<{ id: string; recipient: string; subject: string; body: string; attempts: number }[]>`
     UPDATE "Notification" SET attempts = attempts + 1 WHERE id IN (
       SELECT id FROM "Notification" WHERE status = 'QUEUED' AND attempts < ${MAX_ATTEMPTS} ORDER BY "createdAt" LIMIT ${limit} FOR UPDATE SKIP LOCKED
     ) RETURNING id, recipient, subject, body, attempts`;
   if (!rows.length) return 0;
-  const e = env();
   if (!has.smtp()) {
-    if (e.isProduction) {
-      log.error("email.not_configured", { waiting: rows.length });
-      return 0;
-    }
     await db.notification.updateMany({ where: { id: { in: rows.map((r) => r.id) } }, data: { status: "LOGGED" } });
     for (const r of rows) log.info("notification.logged_not_sent", { id: r.id, subject: r.subject });
     return 0;
   }
   const smtp = nodemailer.createTransport({
-    host: e.SMTP_HOST, port: e.SMTP_PORT, secure: e.SMTP_PORT === 465, auth: e.SMTP_USER ? { user: e.SMTP_USER, pass: e.SMTP_PASSWORD } : undefined,
+    host: e.SMTP_HOST, port: e.SMTP_PORT, secure: e.SMTP_PORT === 465 || e.SMTP_PORT === 2465, requireTLS: true, auth: e.SMTP_USER ? { user: e.SMTP_USER, pass: e.SMTP_PASSWORD } : undefined,
     connectionTimeout: 10_000, socketTimeout: 15_000,
   });
   let sent = 0;
