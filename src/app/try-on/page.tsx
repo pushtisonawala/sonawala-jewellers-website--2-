@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BookingForm } from "@/components/booking-form";
 import { Footer } from "@/components/footer";
 import { ContextHeader } from "@/components/header";
-import { RateBar } from "@/components/rate-bar";
+import { OfferBar } from "@/components/rate-bar";
 import { BagButton } from "@/components/shop-buttons";
 import { TryOnStudio } from "@/components/try-on-studio";
 import { btn, cx } from "@/components/ui";
@@ -19,7 +19,7 @@ export default async function TryOn({ searchParams }: { searchParams: Promise<{ 
   const pieces = products.sort((a, b) => order.indexOf(a.tryOnAnchor!) - order.indexOf(b.tryOnAnchor!));
   return (
     <div className="flex min-h-screen flex-col">
-      <RateBar />
+      <OfferBar />
       <ContextHeader back="Home" href="/" title="Virtual try-on" right={<BagButton />} />
       <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-4 lg:px-6 lg:py-8">
         <TryOnStudio pieces={pieces} initial={typeof piece === "string" ? piece : undefined}>

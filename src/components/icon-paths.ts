@@ -1,6 +1,7 @@
 // Material Symbols Outlined (weight 600), Apache-2.0, plus a hand-drawn auto_awesome.
 // Only the icons the site uses.
 export const ICONS = {
+  swap_vert: "M320-440v-287L217-624l-57-56 200-200 200 200-57 56-103-103v287h-80ZM600-80 400-280l57-56 103 103v-287h80v287l103-103 57 56L600-80Z",
   menu: "M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z",
   home: "M240-200h120v-240h240v240h120v-360L480-740 240-560v360Zm-80 80v-480l320-240 320 240v480H520v-240h-80v240H160Z",
   expand_more: "M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z",

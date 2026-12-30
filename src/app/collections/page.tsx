@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { CollectionFilters, MobileFilters, SortSelect } from "@/components/collection-filters";
 import { Footer } from "@/components/footer";
 import { SiteHeader } from "@/components/header";
 import { ProductCard } from "@/components/product-card";
-import { RateBar } from "@/components/rate-bar";
+import { OfferBar } from "@/components/rate-bar";
 import { btn, cx, Empty } from "@/components/ui";
 import { db } from "@/server/db";
 import { listProducts } from "@/server/services/catalogue";
 import { CRAFTS, OCCASIONS, PRICE_BANDS } from "@/lib/brand";
+import { CATEGORY_ART, METAL_TILES } from "@/lib/home";
 import { inr } from "@/lib/format";
 import { hasIntent, parseShoppingQuery, type ShoppingIntent } from "@/lib/query-parser";
 
@@ -42,31 +44,34 @@ export default async function Collections({ searchParams }: { searchParams: Sear
     db.category.findMany({ where: { products: { some: { status: "PUBLISHED" } } }, orderBy: { sortOrder: "asc" } }),
   ]);
   const name = q ? `Results for “${q}”` : named && cat ? `${named.shortName} ${cat.name}` : (named?.name ?? cat?.name);
+  const art = q ? undefined : [...METAL_TILES, ...CATEGORY_ART].find((t) => ("craft" in t ? t.craft === craft : t.category === category)) ?? (craft || category || collection ? undefined : METAL_TILES[1]);
   const filters = { categories: categories.map((c) => ({ slug: c.slug, name: c.name })) };
   return (
     <>
-      <RateBar />
-      <SiteHeader />
-      <main id="main" className="mx-auto w-full max-w-7xl px-4 pb-14 pt-6 lg:min-h-[800px] lg:px-6 lg:pb-24 lg:pt-10">
-        <div className="mb-5 flex items-end justify-between gap-3 lg:mb-10">
-          <div>
-            <h1 className="break-words font-display text-headline-lg">{name ?? "All jewellery"}</h1>
-            <p className="mt-1 text-body-md text-muted">{products.length} {products.length === 1 ? "piece" : "pieces"}{intent && `, matching ${describe(intent)}`}</p>
+      <OfferBar />
+      <SiteHeader tabs={false} />
+      <main id="main">
+        <div className={cx("overflow-hidden", art?.tone ?? "bg-gulabi-soft")}>
+          <div className="mx-auto flex h-36 max-w-7xl items-center justify-between px-4 lg:h-56 lg:px-6">
+            <div className="min-w-0 max-w-[62%]"><h1 className="break-words font-display text-headline-lg lg:text-display-lg">{name ?? "All jewellery"}</h1>{intent && <p className="mt-1 text-body-md">Matching {describe(intent)}</p>}</div>
+            {art && <Image src={art.image} alt="" width={520} height={420} priority className="h-[84%] w-[42%] max-w-[420px] object-contain [filter:drop-shadow(0_10px_10px_rgb(0_0_0/.3))]" />}
           </div>
-          <div className="hidden shrink-0 lg:block"><SortSelect /></div>
         </div>
+        <div className="mx-auto w-full max-w-7xl px-4 pb-14 pt-5 lg:min-h-[800px] lg:px-6 lg:pb-24 lg:pt-8">
+        <div className="mb-4 flex items-center justify-between gap-3 lg:mb-8"><p className="text-body-md text-muted max-lg:hidden">{products.length} {products.length === 1 ? "piece" : "pieces"}</p><div className="hidden shrink-0 lg:block"><SortSelect /></div></div>
         <MobileFilters {...filters} count={products.length} />
         <div className="grid items-start gap-12 lg:grid-cols-[250px_1fr]">
           <aside className="hidden flex-col gap-5 lg:sticky lg:top-36 lg:flex"><CollectionFilters {...filters} /></aside>
           <div>
             {products.length ? (
-              <div className="grid grid-cols-2 gap-x-3 gap-y-8 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-10">{products.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 3} />)}</div>
+              <div className="grid grid-cols-2 gap-x-3 gap-y-7 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-10">{products.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 3} />)}</div>
             ) : (
               <Empty title="No pieces match" text="Try a wider price range or another craft. Our stylist can also suggest something close.">
                 <div className="flex flex-wrap justify-center gap-2"><Link href="/collections" className={cx(btn.primary, "px-6 py-3 text-label-lg")}>See all jewellery</Link><Link href="/stylist" className={cx(btn.outline, "px-6 py-3 text-label-lg")}>Ask the stylist</Link></div>
               </Empty>
             )}
           </div>
+        </div>
         </div>
       </main>
       <Footer />

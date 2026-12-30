@@ -8,7 +8,7 @@ import { SiteHeader } from "@/components/header";
 import { Icon } from "@/components/icon";
 import { ProductCard } from "@/components/product-card";
 import { Buy, Gallery } from "@/components/product-detail";
-import { RateBar } from "@/components/rate-bar";
+import { OfferBar } from "@/components/rate-bar";
 import { ReviewForm } from "@/components/review-form";
 import { Fold } from "@/components/ui";
 import { getUser } from "@/server/auth";
@@ -50,7 +50,7 @@ export default async function ProductPage({ params }: { params: Params }) {
   return (
     <>
       <script type="application/ld+json" nonce={(await headers()).get("x-nonce") ?? undefined} dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <RateBar />
+      <OfferBar />
       <SiteHeader tabs={false} />
       <main id="main" className="mx-auto w-full max-w-7xl px-4 pb-14 lg:px-6 lg:pb-24 lg:pt-8">
         <nav aria-label="Breadcrumb" className="mb-6 hidden text-label-sm font-normal text-muted lg:block"><Link href="/collections" className="hover:underline">All jewellery</Link> / <Link href={`/collections?category=${product.category.slug}`} className="hover:underline">{product.category.name}</Link></nav>

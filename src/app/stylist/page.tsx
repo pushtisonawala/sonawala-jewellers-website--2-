@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Footer } from "@/components/footer";
 import { ContextHeader } from "@/components/header";
-import { RateBar } from "@/components/rate-bar";
+import { OfferBar } from "@/components/rate-bar";
 import { BagButton } from "@/components/shop-buttons";
 import { StylistChat } from "@/components/stylist-chat";
 import { aiToken } from "@/server/auth";
@@ -17,7 +17,7 @@ export default async function Stylist() {
   const ready = bridal.filter((p) => p.stock > 0).sort((a, b) => Number(Boolean(b.tryOnAsset)) - Number(Boolean(a.tryOnAsset))).slice(0, 3);
   return (
     <div className="flex min-h-screen flex-col">
-      <RateBar />
+      <OfferBar />
       <ContextHeader back="Home" href="/" title="AI stylist" right={<BagButton />} />
       <StylistChat history={history} live={live} rate={`${inr(rates.gold22k)}/10g`} opening={ready} />
       <Footer kind="slim" className="max-lg:hidden" />

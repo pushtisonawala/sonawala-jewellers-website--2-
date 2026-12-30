@@ -4,7 +4,7 @@ import { BagCheckout } from "@/components/bag-checkout";
 import { Footer } from "@/components/footer";
 import { ContextHeader } from "@/components/header";
 import { Icon } from "@/components/icon";
-import { RateBar } from "@/components/rate-bar";
+import { OfferBar } from "@/components/rate-bar";
 import { btn, cx, Empty } from "@/components/ui";
 import { cartOwner, getUser } from "@/server/auth";
 import { db } from "@/server/db";
@@ -22,7 +22,7 @@ export default async function Bag() {
   const n = quote.itemCount;
   return (
     <div className="flex min-h-screen flex-col">
-      <RateBar />
+      <OfferBar />
       <ContextHeader back="Continue shopping" href="/collections" title={`Your bag${n ? ` (${n})` : ""}`} right={<span className="inline-flex items-center gap-1.5 px-2 text-label-sm text-muted"><Icon name="lock" size={16} /> Secure</span>} />
       <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-4 lg:px-6 lg:py-8">
         <h1 className="sr-only">Your bag and checkout</h1>

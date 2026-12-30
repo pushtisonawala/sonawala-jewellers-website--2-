@@ -7,7 +7,7 @@ import { BRAND } from "@/lib/brand";
 import { HOME_TILES, tileHref } from "@/lib/home";
 
 const button = "inline-flex h-11 w-11 items-center justify-center rounded-full";
-const MORE = [["AI stylist", "/stylist"], ["Virtual try-on", "/try-on"], ["Visit the showroom", "/showroom"], ["Track an order", "/track"], ["Our heritage", "/info/heritage"]];
+const MORE = [["AI stylist", "/stylist"], ["Virtual try-on", "/try-on"], ["Visit the showroom", "/showroom"], ["My account", "/account"], ["Track an order", "/track"], ["Our heritage", "/info/heritage"]];
 
 export function MenuButton() {
   const box = useRef<HTMLDialogElement>(null);

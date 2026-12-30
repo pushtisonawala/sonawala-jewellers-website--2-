@@ -26,7 +26,7 @@ export function AddToBag({ product, className, label = "Add to bag", done = "Add
   }
   if (choosing)
     return (
-      <div role="group" aria-label="Choose a size" className={cx("flex w-full flex-wrap items-center justify-center gap-1", upward && "min-w-32")}>
+      <div role="group" aria-label="Choose a size" className={cx("flex flex-wrap items-center gap-1", round ? "absolute inset-x-0 bottom-0 z-10 min-h-[92px] content-center bg-white" : "w-full justify-center", upward && "min-w-32")}>
         {product.variants.map((v) => (
           <button key={v.id} type="button" disabled={v.stock < 1} onClick={() => add(v)} className={cx(btn.quiet, "h-10 flex-1 px-2 text-label-md", v.stock < 1 && "line-through")}>{v.label}</button>
         ))}
@@ -34,9 +34,9 @@ export function AddToBag({ product, className, label = "Add to bag", done = "Add
       </div>
     );
   // On product cards: a round plus that turns into a tick.
-  if (round && soldOut) return <span className="rounded-full bg-white px-3 py-1.5 text-label-sm text-muted">Sold out</span>;
+  if (round && soldOut) return <span className="text-label-sm text-muted">Sold out</span>;
   if (round)
-    return <button type="button" disabled={state === "busy"} aria-label={state === "done" ? done : label} onClick={() => (chosen ? add(chosen) : setChoosing(true))} className={cx("inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors", state === "done" ? "bg-primary text-white" : "bg-white text-ink hover:bg-primary hover:text-white", className)}><Icon name={state === "done" ? "check" : "add"} size={22} /></button>;
+    return <button type="button" disabled={state === "busy"} aria-label={state === "done" ? done : label} onClick={() => (chosen ? add(chosen) : setChoosing(true))} className={cx("inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-white transition-colors", state === "done" ? "bg-success" : "bg-primary hover:bg-primary-soft", className)}><Icon name={state === "done" ? "check" : "add"} size={22} /></button>;
   return (
     <button type="button" disabled={soldOut || state === "busy"} onClick={() => (chosen ? add(chosen) : setChoosing(true))} className={cx(btn[tone], className)}>
       {soldOut ? "Out of stock" : state === "done" ? done : label}

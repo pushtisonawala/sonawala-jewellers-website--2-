@@ -9,6 +9,7 @@ import { btn, cx, Fold } from "./ui";
 import type { ProductCard } from "@/server/services/catalogue";
 import { api, ApiError } from "@/lib/api";
 import { grams, inr } from "@/lib/format";
+import { readPin, savePin } from "@/lib/pin";
 import { track } from "@/lib/track";
 
 export function Gallery({ images, product }: { images: { url: string; alt: string }[]; product: ProductCard }) {
@@ -101,6 +102,7 @@ export function Buy({ product: p, description, makingLabel, perGram, pair, child
 function Delivery() {
   const [pin, setPin] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  useEffect(() => setPin(readPin()), []);
   const [busy, setBusy] = useState(false);
   async function check(e: React.FormEvent) {
     e.preventDefault();
@@ -108,6 +110,7 @@ function Delivery() {
     try {
       const r = await api<{ serviceable: boolean; message: string }>(`/api/delivery/${encodeURIComponent(pin.trim() || "0")}`);
       setMsg({ ok: r.serviceable, text: r.message });
+      if (r.serviceable) savePin(pin.trim());
     } catch (err) {
       setMsg({ ok: false, text: (err as ApiError).message });
     } finally {

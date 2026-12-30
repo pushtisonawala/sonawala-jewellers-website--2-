@@ -20,6 +20,6 @@ function Links() {
 }
 export const CategoryNav = () => (
   <nav aria-label="Primary categories" className="hidden lg:block">
-    <div className="mx-auto flex max-w-7xl items-center gap-8 px-6"><Suspense><Links /></Suspense></div>
+    <div className="mx-auto flex max-w-7xl items-center justify-center gap-9 px-6"><Suspense><Links /></Suspense></div>
   </nav>
 );

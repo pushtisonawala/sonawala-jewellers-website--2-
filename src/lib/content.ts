@@ -26,6 +26,11 @@ export const CONTENT_BLOCKS: Block[] = [
     },
   },
   {
+    key: "home.offer", title: "Offer strip above every page", aiKnowledge: false,
+    fields: [{ name: "text", label: "Words", kind: "line" }, { name: "link", label: "Opens", kind: "line" }],
+    defaults: { text: "Free insured delivery on every order. Shop now", link: "/collections" },
+  },
+  {
     key: "home.promises", title: "Homepage promises", aiKnowledge: true,
     fields: [1, 2, 3, 4].flatMap((n) => [{ name: `title${n}`, label: `Promise ${n}`, kind: "line" as const }, { name: `text${n}`, label: `Promise ${n} detail`, kind: "line" as const }]),
     defaults: {
