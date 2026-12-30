@@ -1,0 +1,30 @@
+# Render Blueprint: the site, its database and photo storage, in the region nearest India.
+databases:
+  - name: sonawala-db
+    plan: 0.1c-256mb
+    region: singapore
+    postgresMajorVersion: "17"
+    databaseName: sonawala
+    ipAllowList: [] # reachable only by the site
+
+services:
+  - type: web
+    name: sonawala-jewellers
+    runtime: docker
+    plan: 0.5c-512mb
+    region: singapore
+    healthCheckPath: /api/health
+    disk:
+      name: photos
+      mountPath: /app/storage
+      sizeGB: 1
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: { name: sonawala-db, property: connectionString }
+      - { key: APP_ENV, value: production }
+      - { key: CLIENT_IP_HEADER, value: cf-connecting-ip }
+      - { key: IN_PROCESS_JOBS, value: "true" }
+      - { key: CRON_SECRET, generateValue: true }
+      # Render asks for these two when you create the Blueprint.
+      - { key: ADMIN_EMAIL, sync: false }
+      - { key: ADMIN_PASSWORD, sync: false }

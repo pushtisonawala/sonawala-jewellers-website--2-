@@ -1,0 +1,12 @@
+node_modules
+.next
+.env
+.local-db
+storage
+public/vendor
+test-results
+stitch_sonawala_jewellers_e_commerce_store
+.git
+_to_delete
+AGENTS.md
+tests

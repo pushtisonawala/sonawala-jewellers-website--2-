@@ -1,0 +1,13 @@
+node_modules
+.next
+.env
+.local-db
+storage
+public/vendor
+test-results
+playwright-report
+*.tsbuildinfo
+next-env.d.ts
+_to_delete
+stitch_sonawala_jewellers_e_commerce_store
+AGENTS.md
