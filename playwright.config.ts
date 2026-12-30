@@ -10,5 +10,5 @@ export default defineConfig({
   timeout: 60_000,
   use: { baseURL: "http://localhost:3100", trace: "retain-on-failure", launchOptions: { executablePath: process.env.CHROME_PATH, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } },
   projects: [{ name: "desktop", use: { ...devices["Desktop Chrome"] } }],
-  webServer: { command: "npx next start -p 3100", url: "http://localhost:3100/api/health", reuseExistingServer: true, env: { APP_ENV: "development", APP_URL: "http://localhost:3100", RAZORPAY_KEY_ID: "", RAZORPAY_KEY_SECRET: "" } },
+  webServer: { command: "npx next start -p 3100", url: "http://localhost:3100/api/health", reuseExistingServer: true, env: { APP_ENV: "development", APP_URL: "http://localhost:3100", BULLION_FEED: "off", RAZORPAY_KEY_ID: "", RAZORPAY_KEY_SECRET: "" } },
 });

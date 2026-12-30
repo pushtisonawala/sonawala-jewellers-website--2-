@@ -3,7 +3,7 @@ import { db, type Tx } from "../db";
 import { digest } from "../crypto";
 import { AppError, notFound } from "../errors";
 import type { CartOwner } from "../auth";
-import { currentRates } from "./rates";
+import { currentRates, refreshIfStale } from "./rates";
 import { couponDiscount, gstIncluded, priceOf } from "@/lib/pricing";
 import { grams } from "@/lib/format";
 
@@ -129,6 +129,8 @@ export async function applyCoupon(owner: CartOwner, code: string | null) {
 export async function lockRate(owner: CartOwner) {
   const cart = await findCart(owner);
   if (!cart?.items.length || (cart.lockedUntil && cart.lockedUntil > new Date())) return;
+  // The price being promised should be a current one, even if the site has just woken up.
+  await refreshIfStale();
   const rate = await currentRates();
   await db.cart.update({ where: { id: cart.id }, data: { lockedRateId: rate.id, lockedUntil: new Date(Date.now() + LOCK_MINUTES * 60_000) } });
 }

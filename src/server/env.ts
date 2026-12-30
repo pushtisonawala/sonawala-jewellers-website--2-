@@ -15,8 +15,7 @@ const schema = z.object({
   RAZORPAY_WEBHOOK_SECRET: text,
   ANTHROPIC_API_KEY: text,
   AI_MODEL: z.string().default("claude-sonnet-5-6"),
-  GOLDAPI_KEY: text,
-  BULLION_PREMIUM_PERCENT: z.coerce.number().min(-20).max(50).default(0),
+  BULLION_FEED: z.enum(["on", "off"]).default("on"),
   SMTP_HOST: text,
   SMTP_PORT: z.coerce.number().default(587),
   SMTP_USER: text,
@@ -47,7 +46,6 @@ export function env() {
 export const has = {
   razorpay: () => Boolean(env().RAZORPAY_KEY_ID && env().RAZORPAY_KEY_SECRET),
   anthropic: () => Boolean(env().ANTHROPIC_API_KEY),
-  goldapi: () => Boolean(env().GOLDAPI_KEY),
   smtp: () => Boolean(env().SMTP_HOST),
   shiprocket: () => Boolean(env().SHIPROCKET_EMAIL && env().SHIPROCKET_PASSWORD),
   s3: () => Boolean(env().S3_BUCKET && env().S3_ACCESS_KEY_ID && env().S3_PUBLIC_URL),

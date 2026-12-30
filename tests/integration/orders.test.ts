@@ -59,8 +59,9 @@ describe("bag", () => {
     expect((await quote(owner)).total).toBe(42800_00);
     expect((await quote(await bagOf(JHUMKA))).total).toBe((41040 + 3472) * 100);
   });
-  it("rejects a mistyped rate", async () => {
-    await expect(setRates({ gold24k: 79450000, gold22k: 7283000, gold18k: 5959000, silver925: 96000 }, "typo")).rejects.toThrow(/10%/);
+  it("rejects a mistyped rate, once real rates are in place", async () => {
+    await db.bullionRate.updateMany({ data: { source: "test" } });
+    await expect(setRates({ gold24k: 79450000, gold22k: 7283000, gold18k: 5959000, silver925: 96000 }, "typo")).rejects.toThrow(/25%/);
   });
 });
 

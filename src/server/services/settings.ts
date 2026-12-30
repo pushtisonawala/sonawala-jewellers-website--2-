@@ -6,6 +6,12 @@ const schemas = {
     codEnabled: z.boolean().default(false),
     codMaxPaise: z.number().int().min(0).default(2_000_000),
   }),
+  bullion: z.object({
+    auto: z.boolean().default(true),
+    // Duty and trade premium over the world price. The defaults match Varanasi's published rate on 30 December 2026.
+    goldPercent: z.number().min(-10).max(60).default(17.4),
+    silverPercent: z.number().min(-10).max(60).default(17.4),
+  }),
   ai: z.object({
     enabled: z.boolean().default(true),
     dailyTokenBudget: z.number().int().min(0).default(2_000_000),

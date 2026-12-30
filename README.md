@@ -23,7 +23,7 @@ If you already have Postgres (or use `docker compose up -d`), set `DATABASE_URL`
 | --- | --- | --- |
 | Payments | A window marked "Development only" simulates success or a decline. No money moves. | Razorpay Checkout |
 | AI stylist | Catalogue-matching rules, labelled "Catalogue Match" | Claude, with live catalogue lookups |
-| Bullion rates | The rates saved in Admin | goldapi.io sync, plus manual changes |
+| Bullion rates | Update about hourly from gold-api.com, which needs no key | — |
 | Email | Recorded in Admin → Activity Log as "Recorded, not sent" | Sent by SMTP |
 | Couriers | Staff type the courier and AWB | Shiprocket books and tracks |
 | Photos | Kept in `./storage` | S3-compatible bucket |
@@ -31,7 +31,7 @@ If you already have Postgres (or use `docker compose up -d`), set `DATABASE_URL`
 
 With `APP_ENV=production`, simulated payments cannot run. If Razorpay keys are missing, checkout says online payment is unavailable.
 
-**Not yet tested against live accounts:** Razorpay, Anthropic, goldapi.io, Shiprocket, SMTP and S3. Their request handling is written, and Razorpay's signing, capture, refund and webhook logic is covered by tests with a stand-in gateway. Run one real test-mode order through each before launch.
+**Not yet tested against live accounts:** Razorpay, Anthropic, Shiprocket, SMTP and S3. Their request handling is written, and Razorpay's signing, capture, refund and webhook logic is covered by tests with a stand-in gateway. Run one real test-mode order through each before launch.
 
 Every setting is explained in `.env.example`.
 
@@ -40,7 +40,7 @@ Every setting is explained in `.env.example`.
 1. **Remove the sample figures.** The star ratings (4.9 (128) and so on) come from the design, not from customers. A production seed (`APP_ENV=production npm run db:seed`) leaves them out. To clear them from a database that already has them:
    `UPDATE "Product" SET "ratingAvg" = NULL, "ratingCount" = 0, "ratingIsDemo" = false WHERE "ratingIsDemo";`
 2. **Check product facts and prices.** Names, weights and prices are from the design. Confirm each piece's weight, making charge, purity, certification and struck-through price. A struck-through price should be one the piece really sold at.
-3. **Set today's rates** in Admin → Overview. The seeded rates are the design's examples.
+3. **Check the gold and silver rates** in Admin → Overview. They follow the world price plus a margin for duty and local premium. Type your own counter rate once and later updates follow it. Do this again whenever import duty changes.
 4. **Read the policy and heritage pages** in Admin → Content. The exchange, delivery and care wording was drafted from short lines in the design. The AI stylist repeats it.
 5. **Add your privacy policy, terms and refund policy.** Razorpay asks for these when it activates an account. They are not included, because they need your legal review.
 6. **Confirm GST treatment** with your accountant. Prices are treated as including 3% GST.

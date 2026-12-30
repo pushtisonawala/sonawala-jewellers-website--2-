@@ -1,17 +1,16 @@
 import { db } from "../db";
-import { has } from "../env";
 import { log } from "../log";
 import { purgeOldConversations } from "./ai";
 import { deliverQueued } from "./notifications";
 import { releaseExpiredOrders } from "./orders";
-import { syncRates } from "./rates";
+import { refreshIfStale } from "./rates";
 import { refreshShipments } from "./shipping";
 
 export const JOBS: Record<string, () => Promise<unknown>> = {
   /** Every 5 minutes. */
-  frequent: async () => ({ ordersReleased: await releaseExpiredOrders(), emailsSent: await deliverQueued(100) }),
+  frequent: async () => ({ rates: await refreshIfStale(), ordersReleased: await releaseExpiredOrders(), emailsSent: await deliverQueued(100) }),
   /** Every 30 to 60 minutes. */
-  hourly: async () => ({ rates: has.goldapi() ? (await syncRates()).id : "manual", shipments: await refreshShipments() }),
+  hourly: async () => ({ rates: await refreshIfStale(), shipments: await refreshShipments() }),
   /** Once a day. */
   daily: async () => ({
     conversations: (await purgeOldConversations()).count,
@@ -30,6 +29,7 @@ export function startInProcessJobs() {
   every("frequent", 5);
   every("hourly", 60);
   every("daily", 1440);
+  void refreshIfStale();
   // A host that sleeps between visits may never reach the longer intervals, so clean up on waking too.
   setTimeout(() => void run("frequent").then(() => run("daily")), 20_000).unref();
   log.info("jobs.started");

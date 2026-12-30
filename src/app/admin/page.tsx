@@ -7,10 +7,11 @@ import { Icon } from "@/components/icon";
 import { btn, cx, Notice } from "@/components/ui";
 import { can, getUser } from "@/server/auth";
 import { db } from "@/server/db";
-import { has } from "@/server/env";
+import { env, has } from "@/server/env";
 import { overview } from "@/server/services/dashboard";
 import { paymentMode } from "@/server/services/payments";
-import { currentRates } from "@/server/services/rates";
+import { currentRates, SAMPLE_SOURCE } from "@/server/services/rates";
+import { getSetting } from "@/server/services/settings";
 import { fmtDateTime, fmtDay, grams, inr, METAL_SHORT, STATUS_LABEL } from "@/lib/format";
 import { priceOf } from "@/lib/pricing";
 
@@ -24,7 +25,9 @@ export default async function Overview() {
     db.appointment.findMany({ where: { status: "REQUESTED" }, orderBy: { date: "asc" }, take: 3, include: { product: { select: { shortName: true } } } }),
   ]);
   const top = Math.max(...o.days.map((d) => d.revenue), 1);
-  const feed = has.goldapi();
+  const bullion = await getSetting("bullion");
+  const auto = env().BULLION_FEED === "on" && bullion.auto;
+  const stuck = auto && Date.now() - rates.createdAt.getTime() > 6 * 3_600_000;
   const canCatalogue = can(user, "catalogue.manage");
   const missing = [paymentMode() === "mock" && "payments are simulated", paymentMode() === "unavailable" && "online payment is off", !has.smtp() && "emails are recorded but not sent"].filter(Boolean);
   const rows = products.map((p) => {
@@ -38,11 +41,13 @@ export default async function Overview() {
   return (
     <AdminPage title="Storefront & Bullion Command" text="Manage live Varanasi gold rates, BIS 916 catalogue, online orders, and Bhaironath try-on slots"
       action={can(user, "rates.manage") && <ActionButton url="/api/admin/rates/sync" className={cx(btn.primary, "gap-1 px-6 py-2 text-label-md")}><Icon name="sync" /> Sync Bullion API</ActionButton>}>
+      {rates.source === SAMPLE_SOURCE && <Notice tone="error">These are the sample rates from the design, so prices on the storefront are wrong. Press Sync Bullion API, or type today's rates.</Notice>}
+      {stuck && rates.source !== SAMPLE_SOURCE && <Notice tone="error">Rates have not updated for over six hours. Press Sync Bullion API to see why, or type today's rates.</Notice>}
       {missing.length > 0 && <Notice>Setup is not finished: {missing.join(", ")}. See the README for the keys to add.</Notice>}
       <section className="grid grid-cols-2 gap-2 lg:grid-cols-12 lg:gap-4">
         <Panel className="lg:col-span-3 !gap-1"><span className="text-label-sm text-muted">Today&apos;s Online Revenue</span><span className="font-serif text-headline-md tabular-nums lg:text-headline-lg">{inr(o.today.revenue)}</span><span className={cx("text-label-sm", (o.change ?? 0) < 0 ? "text-danger" : "text-success")}>{o.change === null ? `${o.today.orders} paid today` : `${o.change >= 0 ? "+" : ""}${o.change}% vs last week`}</span></Panel>
         <Panel className="lg:col-span-3 !gap-1"><span className="text-label-sm text-muted">Pending Try-On Slots</span><span className="font-serif text-headline-md tabular-nums lg:text-headline-lg">{o.visits}</span><span className="text-label-sm text-primary">Bhaironath Showroom</span></Panel>
-        <Panel className="col-span-2 lg:col-span-6" title="Live Bullion Rate Control (per 10g)" action={<span className="text-label-sm text-success">Live since {fmtDateTime(rates.createdAt)}</span>}><RatesForm rates={rates} editable={can(user, "rates.manage")} /><p className="text-label-md font-normal text-muted">Source: {rates.source}.{!feed && " No bullion feed is connected, so rates change only when you save them here."}</p></Panel>
+        <Panel className="col-span-2 lg:col-span-6" title="Live Bullion Rate Control (per 10g)" action={<span className="text-label-sm text-success">Live since {fmtDateTime(rates.createdAt)}</span>}><RatesForm rates={rates} editable={can(user, "rates.manage")} /><p className="text-label-md font-normal text-muted">{auto ? `Updates by itself about once an hour: world price plus ${bullion.goldPercent}% for gold and ${bullion.silverPercent}% for silver (duty and local premium). If your counter rate differs, type it above and save; later updates will follow it.` : "Automatic updates are off. Rates change only when you save them here."} Now: {rates.source}.</p>{can(user, "rates.manage") && env().BULLION_FEED === "on" && <ActionButton url="/api/admin/settings/bullion" method="PUT" body={{ ...bullion, auto: !bullion.auto }} className="text-label-sm text-primary underline">{bullion.auto ? "Turn off automatic updates" : "Turn on automatic updates"}</ActionButton>}</Panel>
       </section>
       <div className="grid items-start gap-4 lg:grid-cols-12 lg:gap-6">
         <Panel className="lg:col-span-7" title="Jewellery Catalogue Inventory" action={canCatalogue && <Link href="/admin/products/new" className={cx(btn.accent, small, "gap-1")}><Icon name="add" size={14} /> Add New Piece</Link>}>
